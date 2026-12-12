@@ -221,6 +221,39 @@ namespace Poderosa.Terminal {
         /// <ja><paramref name="reader"/>はデータの送信後に閉じられます（Closeメソッドが呼び出されます）。</ja><en>After data is transmitted, <paramref name="reader"/> is closed (The Close method is called). </en>
         /// </para>
         /// </remarks>
+        /// <summary>
+        /// Removes control characters from the pasted text, except TAB.
+        /// </summary>
+        /// <remarks>
+        /// Pasted text may contain "ESC [ 2 0 1 ~" that terminates the bracketed paste mode,
+        /// and the following text would be executed by the shell. (paste injection)
+        /// C0 controls (except TAB) and C1 controls are removed as xterm does by default.
+        /// CR and LF are not contained in <paramref name="line"/>.
+        /// </remarks>
+        internal static string RemovePasteControlChars(string line) {
+            int i = 0;
+            while (i < line.Length && !IsPasteControlChar(line[i])) {
+                i++;
+            }
+            if (i == line.Length) {
+                return line;    // most cases
+            }
+
+            StringBuilder sb = new StringBuilder(line.Length);
+            sb.Append(line, 0, i);
+            for (; i < line.Length; i++) {
+                char ch = line[i];
+                if (!IsPasteControlChar(ch)) {
+                    sb.Append(ch);
+                }
+            }
+            return sb.ToString();
+        }
+
+        private static bool IsPasteControlChar(char ch) {
+            return (ch < 0x20 && ch != '\t') || (ch >= 0x80 && ch <= 0x9f);
+        }
+
         public void SendTextStream(TextReader reader, bool send_linebreak_last, bool paste) {
             if (paste) {
                 byte[] leadingBytes = _host.GetPasteLeadingBytes();
@@ -231,6 +264,9 @@ namespace Poderosa.Terminal {
 
             string line = reader.ReadLine();
             while (line != null) {
+                if (paste) {
+                    line = RemovePasteControlChars(line);
+                }
                 SendString(line.ToCharArray());
 
                 //つづきの行があるならば、改行は必ず送る。最終行であるならば、それが改行文字で終わっている場合のみ改行を送る。

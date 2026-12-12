@@ -24,6 +24,10 @@
       It can be decrypted only by the same user on the same computer.
       Shortcut files saved by older versions can still be read.
 
+    * Security: Control characters (except TAB, CR and LF) are removed from
+      the pasted text, as xterm does by default. This prevents the pasted
+      text from terminating the bracketed paste mode by ESC [ 2 0 1 ~.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.
