@@ -3,6 +3,8 @@ on:
   push:
     tags:
       - dev-*
+permissions:
+  contents: write  # required to create a release
 jobs:
   build-devel:
     if: startsWith(github.ref, 'refs/tags/')
