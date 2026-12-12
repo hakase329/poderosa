@@ -63,6 +63,10 @@
       - Old OSC 8 hyperlinks become inactive when the total length of the
         URIs exceeds 4M characters.
 
+    * Security: The request to open a shortcut file from another Poderosa
+      process (named pipe) is accepted only from the same user.
+      The request is sent only to the Poderosa in the same session.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.

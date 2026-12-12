@@ -16,6 +16,7 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Security.Principal;
 using System.ServiceModel;
 using System.Threading;
 
@@ -54,7 +55,10 @@ namespace Poderosa.Plugin.Remoting {
 
             var baseUri = new Uri(GetBaseAddress(Process.GetCurrentProcess().Id));
             var serviceHost = new ServiceHost(serviceInstance, baseUri);
-            serviceHost.AddServiceEndpoint(typeof(IPoderosaRemotingService), new NetNamedPipeBinding(), "");
+            serviceHost.AddServiceEndpoint(typeof(IPoderosaRemotingService), new NetNamedPipeBinding(NetNamedPipeSecurityMode.Transport), "");
+            // The named pipe can be opened by other users on the same computer.
+            // Accept requests only from the same user.
+            serviceHost.Authorization.ServiceAuthorizationManager = new SameUserAuthorizationManager();
 
             try {
                 serviceHost.Open();
@@ -66,6 +70,32 @@ namespace Poderosa.Plugin.Remoting {
 
             _serviceHost = serviceHost;
             return true;
+        }
+
+        /// <summary>
+        /// Authorization manager that accepts only the requests from the same user as this process.
+        /// </summary>
+        private class SameUserAuthorizationManager : ServiceAuthorizationManager {
+
+            private readonly SecurityIdentifier _userSid;
+
+            public SameUserAuthorizationManager() {
+                using (var identity = WindowsIdentity.GetCurrent()) {
+                    _userSid = identity.User;
+                }
+            }
+
+            protected override bool CheckAccessCore(OperationContext operationContext) {
+                ServiceSecurityContext securityContext = operationContext.ServiceSecurityContext;
+                if (_userSid == null || securityContext == null || securityContext.IsAnonymous || securityContext.WindowsIdentity == null) {
+                    return false;
+                }
+                bool sameUser = _userSid.Equals(securityContext.WindowsIdentity.User);
+                if (!sameUser) {
+                    Debug.WriteLine("Remoting: request from another user was rejected.");
+                }
+                return sameUser;
+            }
         }
 
         /// <summary>
@@ -117,7 +147,7 @@ namespace Poderosa.Plugin.Remoting {
             try {
                 foreach (var procId in FindPoderosaProcesses()) {
                     var address = PoderosaRemotingServiceHost.GetBaseAddress(procId);
-                    var channelFactory = new ChannelFactory<IPoderosaRemotingService>(new NetNamedPipeBinding(), address);
+                    var channelFactory = new ChannelFactory<IPoderosaRemotingService>(new NetNamedPipeBinding(NetNamedPipeSecurityMode.Transport), address);
                     var proxy = channelFactory.CreateChannel();
 
                     bool tryNext;
@@ -156,13 +186,26 @@ namespace Poderosa.Plugin.Remoting {
                 targetProcessName2 = targetProcessName1 + ".vshost";
             }
 
+            // only the processes in the same session (processes of other users are excluded)
+            int currentSessionId = currentProcess.SessionId;
+
             return Process.GetProcesses()
                 .Where(process =>
                     process.Id != currentProcess.Id &&
-                    (process.ProcessName == targetProcessName1 || process.ProcessName == targetProcessName2))
+                    (process.ProcessName == targetProcessName1 || process.ProcessName == targetProcessName2) &&
+                    IsInSession(process, currentSessionId))
                 .OrderBy(process => process.StartTime)
                 .Select(process => process.Id)
                 .ToArray();
+        }
+
+        private static bool IsInSession(Process process, int sessionId) {
+            try {
+                return process.SessionId == sessionId;
+            }
+            catch (Exception) {
+                return false;
+            }
         }
     }
 }
