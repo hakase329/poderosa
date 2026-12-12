@@ -238,6 +238,16 @@ namespace Poderosa.Terminal {
         private bool _bracketedPasteMode = false;
         private static readonly byte[] BRACKETED_PASTE_MODE_EMPTY_BYTES = new byte[0];
 
+        // Synchronized output (DEC private mode 2026)
+        // _synchronizedOutputStartTick must be set before _synchronizedOutput is set.
+        private volatile bool _synchronizedOutput = false;
+        private volatile int _synchronizedOutputStartTick = 0;
+        private const int SYNCHRONIZED_OUTPUT_TIMEOUT_MSEC = 200;
+
+        // Hyperlink (OSC 8)
+        private int _currentHyperlinkId = 0;    // 0 = no hyperlink
+        private readonly HyperlinkTable _hyperlinks = new HyperlinkTable();
+
         private MouseTrackingState _mouseTrackingState = MouseTrackingState.Off;
         private MouseTrackingProtocol _mouseTrackingProtocol = MouseTrackingProtocol.Normal;
         private bool _focusReportingMode = false;
@@ -302,6 +312,8 @@ namespace Poderosa.Terminal {
             _wrapAroundMode = true;
             _reverseVideo = false;
             _bracketedPasteMode = false;
+            _synchronizedOutput = false;
+            _currentHyperlinkId = 0;
             _mouseTrackingState = MouseTrackingState.Off;
             _mouseTrackingProtocol = MouseTrackingProtocol.Normal;
             _focusReportingMode = false;
@@ -632,7 +644,7 @@ namespace Poderosa.Terminal {
                     _manipulator.InsertBlanks(Document.CaretColumn, charWidth, rightEnd, Document.CurrentDecoration);
                 }
 
-                _manipulator.PutChar(Document.CaretColumn, unicodeChar, Document.CurrentDecoration);
+                _manipulator.PutChar(Document.CaretColumn, unicodeChar, Document.CurrentDecoration, _currentHyperlinkId);
 
                 if (nextColumn == rightEnd) {
                     Document.CaretColumn = rightEnd - 1;
@@ -651,7 +663,7 @@ namespace Poderosa.Terminal {
                     ProcessNormalUnicodeChar2(unicodeChar, false);
                 }
                 else {
-                    _manipulator.PutChar(rightEnd - 1, (charWidth == 2) ? UnicodeChar.ASCII_NUL : unicodeChar, Document.CurrentDecoration);
+                    _manipulator.PutChar(rightEnd - 1, (charWidth == 2) ? UnicodeChar.ASCII_NUL : unicodeChar, Document.CurrentDecoration, _currentHyperlinkId);
                     Document.CaretColumn = rightEnd - 1;
                 }
             }
@@ -1912,9 +1924,113 @@ namespace Poderosa.Terminal {
                     OSCChangeColorPalette(p, paramText);
                     return;
 
+                case 8:
+                    OSCHyperlink(paramText);
+                    return;
+
                 case 52:
                     OSCSetClipboard(p);
                     return;
+            }
+        }
+
+        /// <summary>
+        /// OSC 8 ; params ; URI ST : Hyperlink
+        /// </summary>
+        /// <remarks>
+        /// <para>Characters written after this sequence become a part of the hyperlink.
+        /// Empty URI ends the hyperlink.</para>
+        /// <para>params is a list of "key=value" separated by ':'. Only "id" is used.
+        /// Cells that have the same "id" and the same URI are treated as one hyperlink.</para>
+        /// </remarks>
+        private void OSCHyperlink(string paramText) {
+            // paramText = "8;params;URI" (URI may contain ';')
+            int sep1 = paramText.IndexOf(';');
+            int sep2 = (sep1 >= 0) ? paramText.IndexOf(';', sep1 + 1) : -1;
+            if (sep2 < 0) {
+                Debug.WriteLine("(OSC 8) missing parameter");
+                return;
+            }
+
+            string linkParams = paramText.Substring(sep1 + 1, sep2 - sep1 - 1);
+            string uri = paramText.Substring(sep2 + 1);
+
+            if (uri.Length == 0) {
+                _currentHyperlinkId = 0;    // end of the hyperlink
+                return;
+            }
+
+            if (uri.Length > HyperlinkTable.MAX_URI_LENGTH) {
+                Debug.WriteLine("(OSC 8) too long URI");
+                _currentHyperlinkId = 0;
+                return;
+            }
+
+            string id = null;
+            foreach (string param in linkParams.Split(':')) {
+                if (param.StartsWith("id=", StringComparison.Ordinal)) {
+                    id = param.Substring(3);
+                }
+            }
+
+            _currentHyperlinkId = _hyperlinks.Register(id, uri);
+        }
+
+        public override string GetHyperlinkUri(int hyperlinkId) {
+            return _hyperlinks.GetUri(hyperlinkId);
+        }
+
+        /// <summary>
+        /// Table of the hyperlinks (OSC 8)
+        /// </summary>
+        /// <remarks>
+        /// The ID is stored in each cell as 16 bit value.
+        /// If all IDs were used, the oldest ID is reused.
+        /// This class is thread-safe.
+        /// </remarks>
+        private class HyperlinkTable {
+            public const int MAX_URI_LENGTH = 4096;
+            private const int MAX_ID = 0xffff;
+
+            private readonly Dictionary<int, string> _uris = new Dictionary<int, string>();
+            private readonly Dictionary<int, string> _keys = new Dictionary<int, string>();
+            private readonly Dictionary<string, int> _idsByKey = new Dictionary<string, int>();
+            private int _lastId = 0;
+
+            public int Register(string id, string uri) {
+                lock (this) {
+                    // the same "id" and the same URI share a hyperlink ID.
+                    // hyperlinks without "id" always get a new hyperlink ID.
+                    string key = (id != null && id.Length > 0) ? id + "\0" + uri : null;
+                    int existingId;
+                    if (key != null && _idsByKey.TryGetValue(key, out existingId)) {
+                        return existingId;
+                    }
+
+                    int newId = (_lastId >= MAX_ID) ? 1 : _lastId + 1;
+                    _lastId = newId;
+
+                    // remove the old entry if the ID is reused
+                    string oldKey;
+                    if (_keys.TryGetValue(newId, out oldKey)) {
+                        _idsByKey.Remove(oldKey);
+                        _keys.Remove(newId);
+                    }
+
+                    _uris[newId] = uri;
+                    if (key != null) {
+                        _keys[newId] = key;
+                        _idsByKey[key] = newId;
+                    }
+                    return newId;
+                }
+            }
+
+            public string GetUri(int hyperlinkId) {
+                lock (this) {
+                    string uri;
+                    return _uris.TryGetValue(hyperlinkId, out uri) ? uri : null;
+                }
             }
         }
 
@@ -2851,10 +2967,35 @@ namespace Poderosa.Terminal {
                 case 2004:    // Set/Reset bracketed paste mode
                     _bracketedPasteMode = set;
                     break;
+                case 2026:    // Synchronized output
+                    SetSynchronizedOutput(set);
+                    break;
                 case 8452:  // Sixel scrolling leaves cursor to right of graphic
                     _sixelScrollingCursorRight = set;
                     break;
             }
+        }
+
+        private void SetSynchronizedOutput(bool set) {
+            if (set) {
+                if (!_synchronizedOutput) {
+                    // the timeout is not extended by the repeated ESC [ ? 2026 h
+                    _synchronizedOutputStartTick = Environment.TickCount;
+                    _synchronizedOutput = true;
+                }
+            }
+            else {
+                _synchronizedOutput = false;
+            }
+        }
+
+        public override bool IsScreenUpdateSuspended() {
+            if (!_synchronizedOutput) {
+                return false;
+            }
+            // updating of the screen is forced if the mode was not reset within the timeout
+            int elapsed = unchecked(Environment.TickCount - _synchronizedOutputStartTick);
+            return elapsed >= 0 && elapsed < SYNCHRONIZED_OUTPUT_TIMEOUT_MSEC;
         }
 
         private void ResetLineRenderingType() {
@@ -2927,6 +3068,8 @@ namespace Poderosa.Terminal {
                     return _usePrivateColorRegisters;
                 case 2004:
                     return _bracketedPasteMode;
+                case 2026:
+                    return _synchronizedOutput;
                 case 8452:
                     return _sixelScrollingCursorRight;
                 default:

@@ -403,6 +403,25 @@ namespace Poderosa.Terminal {
             return false;
         }
 
+        /// <summary>
+        /// Returns whether updating of the screen should be suspended.
+        /// </summary>
+        /// <remarks>
+        /// This method may be called from the non-UI thread.
+        /// </remarks>
+        public virtual bool IsScreenUpdateSuspended() {
+            return false;
+        }
+
+        /// <summary>
+        /// Gets URI of the hyperlink (OSC 8).
+        /// </summary>
+        /// <param name="hyperlinkId">hyperlink ID stored in the cell</param>
+        /// <returns>URI, or null if it was not found.</returns>
+        public virtual string GetHyperlinkUri(int hyperlinkId) {
+            return null;
+        }
+
         #region IByteAsyncInputStream
         public void OnReception(ByteDataFragment data) {
             try {

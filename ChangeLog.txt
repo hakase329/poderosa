@@ -1,3 +1,18 @@
+4.8.1-cc.2 (Claude Code friendly fork, unreleased)
+--------------------------------------
+    * Added: Option to send ESC + CR by Shift+Enter key.
+      (Options > Operation > Keyboard, off by default)
+
+    * Added: Support for the synchronized output (DEC private mode 2026).
+      While the mode is set, redrawing of the screen is suspended.
+      Redrawing is forced if the mode is not reset within 200 ms.
+      DECRQM for the mode is also supported.
+
+    * Added: Support for hyperlinks by OSC 8.
+      The link is underlined and its URL is shown in the status bar
+      while the mouse pointer is on it. Ctrl+click opens the link.
+      Only "http" and "https" links are opened.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.

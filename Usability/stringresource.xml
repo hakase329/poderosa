@@ -418,6 +418,10 @@ $Id: stringresource.xml,v 1.6 2012/06/02 15:01:10 kzmi Exp $
   <ja>Shift+TabキーでESC [ Zを送信(&amp;T)</ja>
   <en>Send ESC [ Z by Shift+&amp;Tab key</en>
 </record>
+<record name="Form.OptionDialog._sendEscCRByShiftEnter">
+  <ja>Shift+EnterキーでESC + CRを送信(&amp;E)</ja>
+  <en>Send ESC + CR by Shift+&amp;Enter key</en>
+</record>
 <record name="Form.OptionDialog._zone0x1FLabel">
   <ja>0x1C-1Fの送信方法(&amp;0)</ja>
   <en>Transmission of &amp;0x1C-0x1F</en>

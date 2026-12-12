@@ -57,6 +57,11 @@ namespace Poderosa.Terminal {
 
         private System.Windows.Forms.Timer _sizeTipTimer;
         private ITerminalControlHost _session;
+
+        // hyperlink (OSC 8)
+        private int _hoveredHyperlinkId = 0;        // hyperlink under the mouse pointer, or 0
+        private int _mouseDownHyperlinkId = 0;      // hyperlink where Ctrl+left button was pressed, or 0
+        private bool _hyperlinkShownInStatusBar = false;
         private TerminalDocument _documentCache; // cache _session.Terminal.Document
         private readonly ReaderWriterLockSlim _documentLock = new ReaderWriterLockSlim(LockRecursionPolicy.SupportsRecursion);
 
@@ -257,6 +262,15 @@ namespace Poderosa.Terminal {
             return new TerminalDocumentScope(_documentCache, _documentLock);
         }
 
+        protected override bool IsScreenUpdateSuspended() {
+            ITerminalControlHost session = _session;
+            if (session == null) {
+                return false;
+            }
+            AbstractTerminal terminal = session.Terminal;
+            return terminal != null && terminal.IsScreenUpdateSuspended();
+        }
+
         protected override void OnUpdatingTimer() {
             if (_resetViewTop) {
                 _resetViewTop = false;
@@ -445,9 +459,160 @@ namespace Poderosa.Terminal {
                         origin: param.Origin,
                         excludedRect: excludedRect
                     );
+
+                    // Draw underline of the hyperlink under the mouse pointer
+                    if (_hoveredHyperlinkId != 0) {
+                        DrawHyperlinkUnderline(g, param, _hoveredHyperlinkId);
+                    }
                 }
             }
         }
+
+        #region Hyperlink (OSC 8)
+
+        private void DrawHyperlinkUnderline(Graphics g, CharacterDocumentViewer.RenderParameter param, int hyperlinkId) {
+            RenderProfile prof = GetRenderProfile();
+            float charHeight = prof.Pitch.Height;
+            using (Pen pen = new Pen(prof.ForeColor)) {
+                foreach (GLine line in param.GLines) {
+                    int row = line.ID - param.TopLineId;
+                    int y = param.Origin.Y + (int)(row * param.LinePitch + charHeight) - 1;
+                    int length = line.DisplayLength;
+                    int start = -1;
+                    for (int col = 0; col <= length; col++) {
+                        bool isLink = col < length && line.GetHyperlinkId(col) == hyperlinkId;
+                        if (isLink) {
+                            if (start < 0) {
+                                start = col;
+                            }
+                        }
+                        else if (start >= 0) {
+                            int x1 = param.Origin.X + (int)(start * param.ColumnPitch);
+                            int x2 = param.Origin.X + (int)(col * param.ColumnPitch) - 1;
+                            g.DrawLine(pen, x1, y, x2, y);
+                            start = -1;
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets the hyperlink ID at the mouse position.
+        /// </summary>
+        private int GetHyperlinkIdAt(int mouseX, int mouseY) {
+            int col, row;
+            MousePosToTextPos_AllowNegative(mouseX, mouseY, out col, out row);
+            if (col < 0 || row < 0) {
+                return 0;
+            }
+            using (TerminalDocumentScope docScope = GetTerminalDocumentScope()) {
+                TerminalDocument document = docScope.Document;
+                if (document == null) {
+                    return 0;
+                }
+                lock (document) {
+                    GLine top = document.ViewTopLine;
+                    if (top == null) {
+                        return 0;
+                    }
+                    GLine line = document.FindLineOrNull(top.ID + row);
+                    return (line != null) ? line.GetHyperlinkId(col) : 0;
+                }
+            }
+        }
+
+        private string GetHyperlinkUri(int hyperlinkId) {
+            if (hyperlinkId == 0) {
+                return null;
+            }
+            ITerminalControlHost session = _session;
+            if (session == null) {
+                return null;
+            }
+            AbstractTerminal terminal = session.Terminal;
+            return (terminal != null) ? terminal.GetHyperlinkUri(hyperlinkId) : null;
+        }
+
+        private void UpdateHoveredHyperlink(int hyperlinkId) {
+            if (hyperlinkId == _hoveredHyperlinkId) {
+                return;
+            }
+            _hoveredHyperlinkId = hyperlinkId;
+
+            // show URI in the status bar
+            string uri = GetHyperlinkUri(hyperlinkId);
+            ITerminalControlHost session = _session;
+            IPoderosaMainWindow window = (session != null) ? session.OwnerWindow : null;
+            if (window != null) {
+                if (uri != null) {
+                    window.StatusBar.SetMainText(uri);
+                    _hyperlinkShownInStatusBar = true;
+                }
+                else if (_hyperlinkShownInStatusBar) {
+                    window.StatusBar.SetMainText("");
+                    _hyperlinkShownInStatusBar = false;
+                }
+            }
+
+            Invalidate(); // redraw underline
+        }
+
+        /// <summary>
+        /// Opens the hyperlink. Only "http" and "https" are allowed.
+        /// </summary>
+        private static void OpenHyperlink(string uriText) {
+            if (uriText == null) {
+                return;
+            }
+            Uri uri;
+            if (!Uri.TryCreate(uriText, UriKind.Absolute, out uri)) {
+                Debug.WriteLine("(OSC 8) invalid URI: {0}", new object[] { uriText });
+                return;
+            }
+            if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) {
+                Debug.WriteLine("(OSC 8) scheme is not allowed: {0}", new object[] { uri.Scheme });
+                return;
+            }
+            try {
+                Process.Start(uri.AbsoluteUri);
+            }
+            catch (Exception ex) {
+                Debug.WriteLine("(OSC 8) failed to open: {0}", new object[] { ex.Message });
+            }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e) {
+            base.OnMouseMove(e);
+            UpdateHoveredHyperlink(GetHyperlinkIdAt(e.X, e.Y));
+        }
+
+        protected override void OnMouseLeave(EventArgs e) {
+            base.OnMouseLeave(e);
+            UpdateHoveredHyperlink(0);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e) {
+            _mouseDownHyperlinkId =
+                (e.Button == MouseButtons.Left && (Control.ModifierKeys & Keys.Control) != Keys.None)
+                    ? GetHyperlinkIdAt(e.X, e.Y) : 0;
+            base.OnMouseDown(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e) {
+            base.OnMouseUp(e);
+            int downId = _mouseDownHyperlinkId;
+            _mouseDownHyperlinkId = 0;
+            // the link is opened only by Ctrl+click (pressed and released on the same hyperlink)
+            if (downId != 0
+                && e.Button == MouseButtons.Left
+                && (Control.ModifierKeys & Keys.Control) != Keys.None
+                && GetHyperlinkIdAt(e.X, e.Y) == downId) {
+                OpenHyperlink(GetHyperlinkUri(downId));
+            }
+        }
+
+        #endregion
 
         private delegate void InvalidateDelegate1();
         private delegate void InvalidateDelegate2(Rectangle rc);

@@ -236,6 +236,18 @@ namespace Poderosa.View {
             // do pending tasks
         }
 
+        /// <summary>
+        /// Returns whether updating of the screen is suspended.
+        /// </summary>
+        /// <remarks>
+        /// While this method returns true, invalidated regions of the document are accumulated
+        /// and they are drawn at once after this method returned false.
+        /// (used for the synchronized output)
+        /// </remarks>
+        protected virtual bool IsScreenUpdateSuspended() {
+            return false;
+        }
+
         #region IAdaptable
         public virtual IAdaptable GetAdapter(Type adapter) {
             return SessionManagerPlugin.Instance.PoderosaWorld.AdapterManager.GetAdapter(this, adapter);
@@ -302,7 +314,9 @@ namespace Poderosa.View {
                         _nextCaretUpdate = next;
                     }
 
-                    AdaptiveInvalidate(docScope.Document);
+                    if (!IsScreenUpdateSuspended()) {
+                        AdaptiveInvalidate(docScope.Document);
+                    }
                 }
             }
 
