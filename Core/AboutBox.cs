@@ -82,7 +82,7 @@ namespace Poderosa.Forms {
             this._okButton.BackColor = System.Drawing.SystemColors.Control;
             this._okButton.DialogResult = System.Windows.Forms.DialogResult.OK;
             this._okButton.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this._okButton.Location = new System.Drawing.Point(176, 192);
+            this._okButton.Location = new System.Drawing.Point(176, 216);
             this._okButton.Name = "_okButton";
             this._okButton.Size = new System.Drawing.Size(88, 23);
             this._okButton.TabIndex = 0;
@@ -94,7 +94,7 @@ namespace Poderosa.Forms {
             this._versionText.Multiline = true;
             this._versionText.Name = "_versionText";
             this._versionText.ReadOnly = true;
-            this._versionText.Size = new System.Drawing.Size(280, 96);
+            this._versionText.Size = new System.Drawing.Size(280, 120);
             this._versionText.TabIndex = 2;
             this._versionText.Text = "";
             // 
@@ -111,7 +111,7 @@ namespace Poderosa.Forms {
             // 
             this._creditButton.BackColor = System.Drawing.SystemColors.Control;
             this._creditButton.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this._creditButton.Location = new System.Drawing.Point(8, 192);
+            this._creditButton.Location = new System.Drawing.Point(8, 216);
             this._creditButton.Name = "_creditButton";
             this._creditButton.Size = new System.Drawing.Size(88, 23);
             this._creditButton.TabIndex = 5;
@@ -122,7 +122,7 @@ namespace Poderosa.Forms {
             this.AcceptButton = this._okButton;
             this.AutoScaleBaseSize = new System.Drawing.Size(5, 12);
             this.CancelButton = this._okButton;
-            this.ClientSize = new System.Drawing.Size(282, 224);
+            this.ClientSize = new System.Drawing.Size(282, 248);
             this.Controls.Add(this._creditButton);
             this.Controls.Add(this._pictureBox);
             this.Controls.Add(this._versionText);
