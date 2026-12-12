@@ -605,7 +605,7 @@
     <value>SSHサーバの公開鍵はssh_known_hostsに登録されていません。登録して続行しますか？</value>
   </data>
   <data name="Message.HostKeyChecker.AskHostKeyRenew">
-    <value>SSHサーバの公開鍵はssh_known_hostsに登録されているものと異なります。更新して続行しますか？</value>
+    <value>警告: SSHサーバの公開鍵が、ssh_known_hostsに登録されているものと異なります。サーバの再インストールなどで鍵が変わったと分かっている場合を除き、なりすまし (中間者攻撃) の可能性があります。更新して続行しますか？</value>
   </data>
   <data name="Menu.GenerateKeyPair">
     <value>SSH鍵作成ウィザード(&amp;K)...</value>

@@ -36,6 +36,14 @@
       They can be enabled by "allowChecksumRectRequest" and
       "allowWindowTitleReport" in the preference editor.
 
+    * Security: SSH host key verification was improved.
+      - The fingerprint is shown in SHA256 (same format as OpenSSH) with
+        the host name. MD5 is also shown.
+      - When the host key was changed, a warning about a man-in-the-middle
+        attack is shown, and "No" is the default button.
+      - The host key is no longer accepted without verification when the
+        "hostKeyCheckerVerifierTypeName" preference doesn't match.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.

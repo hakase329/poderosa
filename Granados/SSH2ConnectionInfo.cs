@@ -335,6 +335,17 @@ namespace Granados.SSH2 {
                     }
                 }
             }
+
+            /// <summary>
+            /// Finger print of the host key. (SHA256)
+            /// </summary>
+            public byte[] HostKeySHA256FingerPrint {
+                get {
+                    using (var sha256 = new SHA256CryptoServiceProvider()) {
+                        return sha256.ComputeHash(_encodedHostKey.Value);
+                    }
+                }
+            }
         }
     }
 

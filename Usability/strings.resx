@@ -607,7 +607,7 @@
     <value>The public key of the SSH server is not cached in ssh_known_hosts. Do you wish to register it and continue?</value>
   </data>
   <data name="Message.HostKeyChecker.AskHostKeyRenew">
-    <value>The public key of the SSH server differs from the old key in ssh_known_hosts. Do you wish to renew it and continue?</value>
+    <value>WARNING: The public key of the SSH server differs from the old key in ssh_known_hosts. Unless you know that the key was changed (e.g. by reinstalling the server), someone may be impersonating the server (man-in-the-middle attack). Do you wish to renew it and continue?</value>
   </data>
   <data name="Menu.GenerateKeyPair">
     <value>SSH &amp;key generation wizard...</value>
