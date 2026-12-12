@@ -1,4 +1,4 @@
-4.8.1-cc.2 (Claude Code friendly fork, unreleased)
+4.8.1-cc.2 (Claude Code friendly fork)
 --------------------------------------
     * Added: Option to send ESC + CR by Shift+Enter key.
       (Options > Operation > Keyboard, off by default)
