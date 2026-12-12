@@ -353,6 +353,9 @@
   <data name="Form.OptionDialog._alertOnPasteNewLineCharCheck">
     <value>改行文字を含む貼り付けで警告を表示</value>
   </data>
+  <data name="Form.OptionDialog._allowOSC52ClipboardWriteCheck">
+    <value>OSC 52によるクリップボードへの書き込みを許可</value>
+  </data>
   <data name="Form.OptionDialog._commandPanel">
     <value>コマンド</value>
   </data>

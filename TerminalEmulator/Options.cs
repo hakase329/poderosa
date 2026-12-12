@@ -254,6 +254,15 @@ namespace Poderosa.Terminal {
             set;
         }
 
+        /// <summary>
+        /// <ja>OSC 52 シーケンスによるクリップボードへの書き込みを許可するかどうか</ja>
+        /// <en>Setting whether writing to the clipboard by OSC 52 sequence is allowed</en>
+        /// </summary>
+        bool AllowOSC52ClipboardWrite {
+            get;
+            set;
+        }
+
 
         //PreferenceEditorのみで編集可能
         Keys IntelliSenseKey {
@@ -334,6 +343,7 @@ namespace Poderosa.Terminal {
 
         // Copy and Paste
         private IBoolPreferenceItem _alertOnPasteNewLineChar;
+        private IBoolPreferenceItem _allowOSC52ClipboardWrite;
 
         //PreferenceEditorのみ
         private bool _parseKeyRequired;
@@ -407,6 +417,7 @@ namespace Poderosa.Terminal {
 
             // Copy and Paste
             _alertOnPasteNewLineChar = builder.DefineBoolValue(_folder, "alertOnPasteNewLineChar", true, null);
+            _allowOSC52ClipboardWrite = builder.DefineBoolValue(_folder, "allowOSC52ClipboardWrite", false, null);
 
             //PreferenceEditorのみ
             _intelliSenseKey = builder.DefineStringValue(_folder, "intelliSenseKey", "Ctrl+OemPeriod", PreferenceValidatorUtil.KeyWithModifierValidator);
@@ -468,6 +479,7 @@ namespace Poderosa.Terminal {
 
             // Copy and Paste
             _alertOnPasteNewLineChar = ConvertItem(src._alertOnPasteNewLineChar);
+            _allowOSC52ClipboardWrite = ConvertItem(src._allowOSC52ClipboardWrite);
 
             //PreferenceEditorのみ
             _intelliSenseKey = ConvertItem(src._intelliSenseKey);
@@ -825,6 +837,15 @@ namespace Poderosa.Terminal {
             }
             set {
                 _alertOnPasteNewLineChar.Value = value;
+            }
+        }
+
+        public bool AllowOSC52ClipboardWrite {
+            get {
+                return _allowOSC52ClipboardWrite.Value;
+            }
+            set {
+                _allowOSC52ClipboardWrite.Value = value;
             }
         }
 

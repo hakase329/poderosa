@@ -1907,7 +1907,61 @@ namespace Poderosa.Terminal {
                 case 4:
                     OSCChangeColorPalette(p, paramText);
                     return;
+
+                case 52:
+                    OSCSetClipboard(p);
+                    return;
             }
+        }
+
+        /// <summary>
+        /// OSC 52 ; Pc ; Pd ST : Manipulate selection data (write to the clipboard)
+        /// </summary>
+        /// <remarks>
+        /// <para>Pc (selection target) is ignored because Windows has only one clipboard.</para>
+        /// <para>Pd is the text encoded in Base64 (UTF-8).</para>
+        /// <para>Query ("?") is not supported for security reasons. Empty or invalid data is ignored.</para>
+        /// </remarks>
+        private void OSCSetClipboard(OSCParams p) {
+            if (!GEnv.Options.AllowOSC52ClipboardWrite) {
+                return;
+            }
+
+            string selection;
+            string data;
+            if (!p.TryGetNextText(out selection) || !p.TryGetNextText(out data)) {
+                Debug.WriteLine("(OSC 52) missing parameter");
+                return;
+            }
+
+            if (data.Length == 0 || data == "?") {
+                Debug.WriteLine("(OSC 52) query or clear is not supported");
+                return;
+            }
+
+            byte[] bytes;
+            try {
+                bytes = Convert.FromBase64String(data);
+            }
+            catch (FormatException) {
+                Debug.WriteLine("(OSC 52) invalid base64 data");
+                return;
+            }
+
+            Encoding utf8 = Encoding.GetEncoding("UTF-8", EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+            string text = utf8.GetString(bytes);
+            // use CR+LF as the new-line of the Windows clipboard
+            text = System.Text.RegularExpressions.Regex.Replace(text, "\r?\n", "\r\n");
+
+            // the clipboard must be accessed in the GUI thread
+            _afterExitLockActions.Enqueue(() => {
+                try {
+                    Clipboard.SetDataObject(text, true, 5, 100);
+                }
+                catch (System.Runtime.InteropServices.ExternalException ex) {
+                    Debug.WriteLine("(OSC 52) failed to set clipboard: {0}", new object[] { ex.Message });
+                }
+            });
         }
 
         private void OSCChangeWindowTitle(OSCParams p) {

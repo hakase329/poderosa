@@ -54,6 +54,7 @@ namespace Poderosa.Forms {
         private CheckBox _commandPopupAlwaysOnTop;
         private GroupBox _copyAndPasteGroup;
         private CheckBox _alertOnPasteNewLineCharCheck;
+        private CheckBox _allowOSC52ClipboardWriteCheck;
         private CheckBox _commandPopupInTaskBar;
 
         public TerminalOptionPanel() {
@@ -88,6 +89,7 @@ namespace Poderosa.Forms {
             this._commandPopupInTaskBar = new System.Windows.Forms.CheckBox();
             this._copyAndPasteGroup = new System.Windows.Forms.GroupBox();
             this._alertOnPasteNewLineCharCheck = new System.Windows.Forms.CheckBox();
+            this._allowOSC52ClipboardWriteCheck = new System.Windows.Forms.CheckBox();
             this._defaultLogGroup.SuspendLayout();
             this._shellSupportGroup.SuspendLayout();
             this._copyAndPasteGroup.SuspendLayout();
@@ -311,10 +313,11 @@ namespace Poderosa.Forms {
             // _copyAndPasteGroup
             // 
             this._copyAndPasteGroup.Controls.Add(this._alertOnPasteNewLineCharCheck);
+            this._copyAndPasteGroup.Controls.Add(this._allowOSC52ClipboardWriteCheck);
             this._copyAndPasteGroup.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this._copyAndPasteGroup.Location = new System.Drawing.Point(16, 374);
             this._copyAndPasteGroup.Name = "_copyAndPasteGroup";
-            this._copyAndPasteGroup.Size = new System.Drawing.Size(392, 42);
+            this._copyAndPasteGroup.Size = new System.Drawing.Size(392, 64);
             this._copyAndPasteGroup.TabIndex = 18;
             this._copyAndPasteGroup.TabStop = false;
             // 
@@ -326,6 +329,15 @@ namespace Poderosa.Forms {
             this._alertOnPasteNewLineCharCheck.Size = new System.Drawing.Size(375, 24);
             this._alertOnPasteNewLineCharCheck.TabIndex = 0;
             this._alertOnPasteNewLineCharCheck.UseVisualStyleBackColor = true;
+            //
+            // _allowOSC52ClipboardWriteCheck
+            //
+            this._allowOSC52ClipboardWriteCheck.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this._allowOSC52ClipboardWriteCheck.Location = new System.Drawing.Point(8, 34);
+            this._allowOSC52ClipboardWriteCheck.Name = "_allowOSC52ClipboardWriteCheck";
+            this._allowOSC52ClipboardWriteCheck.Size = new System.Drawing.Size(375, 24);
+            this._allowOSC52ClipboardWriteCheck.TabIndex = 1;
+            this._allowOSC52ClipboardWriteCheck.UseVisualStyleBackColor = true;
             // 
             // TerminalOptionPanel
             // 
@@ -349,7 +361,7 @@ namespace Poderosa.Forms {
             this.Controls.Add(this._defaultLogGroup);
             this.Controls.Add(this._shellSupportGroup);
             this.Name = "TerminalOptionPanel";
-            this.Size = new System.Drawing.Size(426, 423);
+            this.Size = new System.Drawing.Size(426, 445);
             this._defaultLogGroup.ResumeLayout(false);
             this._defaultLogGroup.PerformLayout();
             this._shellSupportGroup.ResumeLayout(false);
@@ -377,6 +389,7 @@ namespace Poderosa.Forms {
             this._commandPopupAlwaysOnTop.Text = sr.GetString("Form.OptionDialog._commandPopupAlwaysOnTop");
             this._commandPopupInTaskBar.Text = sr.GetString("Form.OptionDialog._commandPopupInTaskBar");
             this._alertOnPasteNewLineCharCheck.Text = sr.GetString("Form.OptionDialog._alertOnPasteNewLineCharCheck");
+            this._allowOSC52ClipboardWriteCheck.Text = sr.GetString("Form.OptionDialog._allowOSC52ClipboardWriteCheck");
 
             _charDecodeErrorBehaviorBox.Items.AddRange(EnumListItem<WarningOption>.GetListItems());
             _disconnectNotification.Items.AddRange(EnumListItem<WarningOption>.GetListItems());
@@ -400,6 +413,7 @@ namespace Poderosa.Forms {
             _commandPopupAlwaysOnTop.Checked = options.CommandPopupAlwaysOnTop;
             _commandPopupInTaskBar.Checked = options.CommandPopupInTaskBar;
             _alertOnPasteNewLineCharCheck.Checked = options.AlertOnPasteNewLineChar;
+            _allowOSC52ClipboardWriteCheck.Checked = options.AllowOSC52ClipboardWrite;
         }
         public bool Commit(ITerminalEmulatorOptions options) {
             StringResource sr = OptionDialogPlugin.Instance.Strings;
@@ -458,6 +472,7 @@ namespace Poderosa.Forms {
                 options.CommandPopupAlwaysOnTop = _commandPopupAlwaysOnTop.Checked;
                 options.CommandPopupInTaskBar = _commandPopupInTaskBar.Checked;
                 options.AlertOnPasteNewLineChar = _alertOnPasteNewLineCharCheck.Checked;
+                options.AllowOSC52ClipboardWrite = _allowOSC52ClipboardWriteCheck.Checked;
 
                 successful = true;
             }
