@@ -1155,8 +1155,15 @@ namespace Poderosa.Terminal {
             return _pressedButtons != MouseButtons.None;
         }
 
+        /// <summary>
+        /// Whether the mouse tracking should be bypassed.
+        /// </summary>
+        /// <remarks>
+        /// As xterm does, holding Shift key bypasses the mouse tracking
+        /// so that the user can select text by the native selection.
+        /// </remarks>
         private bool IsEscaped() {
-            return false;   // TODO
+            return (Control.ModifierKeys & Keys.Shift) != Keys.None;
         }
 
         public override UIHandleResult OnMouseDown(MouseEventArgs args) {
@@ -1166,8 +1173,14 @@ namespace Poderosa.Terminal {
             Debug.WriteLine(_instance + " OnMouseDown: Buttons = " + _pressedButtons.ToString());
 #endif
             if (!IsGrabbing()) {
-                if (IsEscaped())
+                if (IsEscaped()) {
+                    // tell the selection handler that Shift key is used for bypassing the mouse tracking
+                    lock (_terminalSync) {
+                        _control.IsMouseTrackingBypassed = _terminal != null && _terminal.IsMouseTrackingEnabled();
+                    }
                     return UIHandleResult.Pass; // bypass mouse tracking
+                }
+                _control.IsMouseTrackingBypassed = false;
             }
 
             int col, row;

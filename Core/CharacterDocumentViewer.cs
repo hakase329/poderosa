@@ -173,6 +173,18 @@ namespace Poderosa.View {
                 return _textSelection;
             }
         }
+
+        /// <summary>
+        /// Whether the current mouse operation was started with bypassing the mouse tracking by Shift key.
+        /// </summary>
+        /// <remarks>
+        /// While this flag is set, Shift key doesn't change the selection mode (line selection)
+        /// and the copy mode (copy as look) because Shift key is used for bypassing the mouse tracking.
+        /// </remarks>
+        public bool IsMouseTrackingBypassed {
+            get;
+            set;
+        }
         internal MouseHandlerManager MouseHandlerManager {
             get {
                 return _mouseHandlerManager;
@@ -901,7 +913,7 @@ namespace Poderosa.View {
                 ICommandTarget ct = (ICommandTarget)this.GetAdapter(typeof(ICommandTarget));
                 if (ct != null) {
                     CommandManagerPlugin cm = CommandManagerPlugin.Instance;
-                    if (Control.ModifierKeys == Keys.Shift) { //CopyAsLook
+                    if (Control.ModifierKeys == Keys.Shift && !IsMouseTrackingBypassed) { //CopyAsLook
                         //Debug.WriteLine("CopyAsLook");
                         cm.Execute(cm.Find("org.poderosa.terminalemulator.copyaslook"), ct);
                     }
@@ -1076,7 +1088,7 @@ namespace Poderosa.View {
                     RangeType rt = sel.PivotType;
                     if ((Control.ModifierKeys & Keys.Control) != Keys.None)
                         rt = RangeType.Word;
-                    else if ((Control.ModifierKeys & Keys.Shift) != Keys.None)
+                    else if ((Control.ModifierKeys & Keys.Shift) != Keys.None && !_viewer.IsMouseTrackingBypassed)
                         rt = RangeType.Line;
 
                     GLine tl = docScope.Document.FindLine(point.Line);

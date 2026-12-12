@@ -339,6 +339,10 @@ namespace Poderosa.Terminal {
             return _focusReportingMode;
         }
 
+        public override bool IsMouseTrackingEnabled() {
+            return _mouseTrackingState != MouseTrackingState.Off;
+        }
+
         internal override byte[] GetPasteLeadingBytes() {
             return _bracketedPasteMode ? _transmissionMode.BRACKETED_PASTE_MODE_LEADING_BYTES : BRACKETED_PASTE_MODE_EMPTY_BYTES;
         }
