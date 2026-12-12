@@ -47,6 +47,33 @@ namespace Poderosa {
         public const string PODEROSA_VERSION = "4.8.1";
         /// <summary>
         /// <ja>
+        /// fork版の識別子と改版番号です。
+        /// </ja>
+        /// <en>
+        /// Identifier and revision of this fork.
+        /// </en>
+        /// </summary>
+        public const string FORK_SUFFIX = "cc.1";
+        /// <summary>
+        /// <ja>
+        /// 表示用のバージョン番号です（fork版の識別子を含みます）。
+        /// </ja>
+        /// <en>
+        /// Version number for display (including the fork identifier).
+        /// </en>
+        /// </summary>
+        public const string DISPLAY_VERSION = PODEROSA_VERSION + "-" + FORK_SUFFIX;
+        /// <summary>
+        /// <ja>
+        /// fork版のリポジトリです。
+        /// </ja>
+        /// <en>
+        /// Repository of this fork.
+        /// </en>
+        /// </summary>
+        public const string FORK_URL = "https://github.com/hakase329/poderosa";
+        /// <summary>
+        /// <ja>
         /// プロジェクト名です。
         /// </ja>
         /// <en>

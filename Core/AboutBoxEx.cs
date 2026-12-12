@@ -61,7 +61,8 @@ namespace Poderosa.Forms {
                 "Copyright(c) " + VersionInfo.COPYRIGHT_YEARS + " " + VersionInfo.PROJECT_NAME + ",",
                 "All Rights Reserved.",
                 "",
-                " Version : " + VersionInfo.PODEROSA_VERSION,
+                " Version : " + VersionInfo.DISPLAY_VERSION + " (Claude Code fork)",
+                " Fork : " + VersionInfo.FORK_URL.Replace("https://", ""),
                 " CLR : " + System.Environment.Version.ToString() + (System.Environment.Is64BitProcess ? " (64 bit)" : " (32 bit)"),
                 " Runtime Framework : " + GetFrameworkVersion(),
             };

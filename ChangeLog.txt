@@ -1,3 +1,30 @@
+4.8.1-cc.1 (Claude Code friendly fork)
+--------------------------------------
+    This is an unofficial fork based on Poderosa 4.8.1.
+    https://github.com/hakase329/poderosa
+
+    * Added: Option to send ESC [ Z (Back Tab) by Shift+Tab key.
+      (Options > Operation > Keyboard, off by default)
+
+    * Added: Support for OSC 52 to write text to the clipboard.
+      Pc (selection target) is ignored, and the query ("?") is not
+      supported for security reasons. New-lines are converted to CR+LF.
+      (Options > Terminal > Copy and Paste, off by default)
+
+    * Added: Holding Shift key bypasses the mouse tracking, so that the
+      native text selection can be used even if the application enables
+      the mouse tracking. During this selection, Shift key doesn't switch
+      to the line selection and doesn't execute "copy as look".
+
+    * Added: Option to draw characters that the selected font doesn't have
+      a glyph for with "Segoe UI Symbol" or "Segoe UI Emoji".
+      Applied only to normal (single width, single height) lines.
+      (Options > Display > Font, off by default)
+
+    * Changed: The version is displayed as "4.8.1-cc.1" in the about box.
+      This fork doesn't communicate with the original Poderosa running at
+      the same time (the name of the named pipe includes "cc.1").
+
 4.8.1
 -----
     * Fixed: Shortcut connection dialog doesn't close when the connection is

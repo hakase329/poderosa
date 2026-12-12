@@ -90,7 +90,7 @@ namespace Poderosa.Usability {
             this._versionText.Multiline = true;
             this._versionText.Name = "_versionText";
             this._versionText.ReadOnly = true;
-            this._versionText.Size = new System.Drawing.Size(280, 96);
+            this._versionText.Size = new System.Drawing.Size(280, 120);
             this._versionText.TabIndex = 2;
             this._versionText.Text = "";
             // 
