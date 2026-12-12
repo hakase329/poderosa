@@ -327,6 +327,24 @@ New Line</value>
   <data name="Message.AskCloseTerminalSession">
     <value>{0} への接続があります。切断しますか？</value>
   </data>
+  <data name="Message.ShortcutFile.ConfirmExecution">
+    <value>このショートカットファイルを開くと、次のプログラムやマクロがこのPCで実行されます。</value>
+  </data>
+  <data name="Message.ShortcutFile.File">
+    <value>ファイル: {0}</value>
+  </data>
+  <data name="Message.ShortcutFile.ConfirmExecutionQuestion">
+    <value>信頼できるファイルの場合だけ「はい」を選んでください。続けますか？</value>
+  </data>
+  <data name="Message.ShortcutFile.Program">
+    <value>プログラム: {0}</value>
+  </data>
+  <data name="Message.ShortcutFile.Cygwin">
+    <value>Cygwinのシェル: {0} (フォルダ: {1})</value>
+  </data>
+  <data name="Message.ShortcutFile.Macro">
+    <value>自動実行マクロ: {0}</value>
+  </data>
   <data name="Caption.OpenShortcutFile">
     <value>接続へのショートカットを開く</value>
   </data>
@@ -355,7 +373,7 @@ New Line</value>
     <value>パスワードまたはパスフレーズを含める (安全ではありません)</value>
   </data>
   <data name="Form.ShortcutFileOptionsDialog._encryptPasswordRadioButton">
-    <value>簡単な暗号化を行う</value>
+    <value>暗号化する (このPCの同じユーザーだけが復号可能)</value>
   </data>
   <data name="Form.ShortcutFileOptionsDialog._plaintextPasswordRadioButton">
     <value>暗号化しない (プレーンテキスト)</value>

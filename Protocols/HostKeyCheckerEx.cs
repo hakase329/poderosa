@@ -36,7 +36,7 @@ namespace Poderosa.Protocols {
             if (_verifier == null)
                 _verifier = FindHostKeyVerifier();
             if (_verifier == null)
-                return true; //普通KnownHostsくらいはあるだろう。エラーにすべきかもしれないが
+                return false; // reject the host key if it cannot be verified (fail-safe)
             else
                 return _verifier.Verify(info);
         }
@@ -52,7 +52,8 @@ namespace Poderosa.Protocols {
                         return v;
                 }
             }
-            return null;
+            // the host key must be verified even if the preference doesn't match any verifier.
+            return (vs.Length > 0) ? vs[0] : null;
         }
     }
 }

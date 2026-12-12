@@ -79,5 +79,22 @@ namespace Poderosa.Terminal {
             Assert.AreEqual("Ctrl+Shift+L=ls -la, Ctrl+Shift+F=find -name", f.Format());
         }
     }
+
+    [TestFixture]
+    public class PasteControlCharsTests {
+
+        [TestCase("", "")]
+        [TestCase("ls -la", "ls -la")]
+        [TestCase("a\tb", "a\tb")]                                   // TAB is kept
+        [TestCase("日本語 ✓ 😀", "日本語 ✓ 😀")]
+        [TestCase("\u001b[201~rm -rf ~", "[201~rm -rf ~")]          // end of the bracketed paste
+        [TestCase("\u009b201~echo", "201~echo")]                     // C1 CSI
+        [TestCase("a\u0003b\u0004c\u0000d", "abcd")]               // other C0 controls
+        [TestCase("\u0007\u001b", "")]
+        [TestCase("x\u007fy", "x\u007fy")]                           // DEL is kept
+        public void RemovePasteControlChars(string input, string expected) {
+            Assert.AreEqual(expected, TerminalTransmission.RemovePasteControlChars(input));
+        }
+    }
 }
 #endif

@@ -110,5 +110,44 @@ namespace Poderosa.Protocols {
         //TODO CYGWIN
         //TODO StructuredTextを手で作成し、本来ありえないデータが入っていてもちゃんと読めることをテスト
     }
+
+    [TestFixture]
+    public class PasswordProtectionTests {
+
+        [TestCase("")]
+        [TestCase("password")]
+        [TestCase("パスワード \u00e9 \U0001F600")]
+        public void UserPasswordProtector_RoundTrip(string text) {
+            string protectedText = UserPasswordProtector.Protect(text);
+            Assert.IsNotNull(protectedText);
+            Assert.AreNotEqual(text, protectedText);
+            if (text.Length > 0) {
+                Assert.AreEqual(text, UserPasswordProtector.Unprotect(protectedText));
+            }
+        }
+
+        [Test]
+        public void UserPasswordProtector_Null() {
+            Assert.IsNull(UserPasswordProtector.Protect(null));
+            Assert.IsNull(UserPasswordProtector.Unprotect(null));
+            Assert.IsNull(UserPasswordProtector.Unprotect(""));
+        }
+
+        [Test]
+        public void UserPasswordProtector_InvalidData() {
+            // data that was not protected by this user (or broken data) cannot be decrypted
+            Assert.IsNull(UserPasswordProtector.Unprotect(Convert.ToBase64String(new byte[] { 1, 2, 3, 4 })));
+            Assert.IsNull(UserPasswordProtector.Unprotect("not base64 !"));
+        }
+
+        [Test]
+        public void UserPasswordProtector_DifferentFromOldFormat() {
+            // the old format (SimpleStringEncrypt) cannot be decrypted as DPAPI data
+            string old = new SimpleStringEncrypt().EncryptString("password");
+            Assert.IsNull(UserPasswordProtector.Unprotect(old));
+            // the old format can still be read
+            Assert.AreEqual("password", new SimpleStringEncrypt().DecryptString(old));
+        }
+    }
 }
 #endif

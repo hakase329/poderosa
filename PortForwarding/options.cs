@@ -66,7 +66,9 @@ namespace Poderosa.PortForwarding {
         [ConfigStringElement(Initial = "")]
         protected string _socksAccount;
         [ConfigStringElement(Initial = "")]
-        protected string _socksPassword;
+        protected string _socksPassword;            // old format (plain text)
+        [ConfigStringElement(Initial = "")]
+        protected string _socksPasswordProtected;   // protected by DPAPI
         [ConfigStringElement(Initial = "")]
         protected string _socksNANetworks;
 
@@ -200,10 +202,42 @@ namespace Poderosa.PortForwarding {
         }
         public string SocksPassword {
             get {
-                return _socksPassword;
+                if (!String.IsNullOrEmpty(_socksPasswordProtected)) {
+                    return UnprotectPassword(_socksPasswordProtected) ?? "";
+                }
+                return _socksPassword;  // old format
             }
             set {
-                _socksPassword = value;
+                // the password is saved with DPAPI instead of plain text.
+                _socksPasswordProtected = String.IsNullOrEmpty(value) ? "" : (ProtectPassword(value) ?? "");
+                _socksPassword = "";
+            }
+        }
+
+        private static readonly byte[] PASSWORD_ENTROPY = System.Text.Encoding.UTF8.GetBytes("Poderosa.PortForwarding.SocksPassword");
+
+        private static string ProtectPassword(string text) {
+            try {
+                byte[] data = System.Security.Cryptography.ProtectedData.Protect(
+                                System.Text.Encoding.UTF8.GetBytes(text), PASSWORD_ENTROPY, System.Security.Cryptography.DataProtectionScope.CurrentUser);
+                return Convert.ToBase64String(data);
+            }
+            catch (System.Security.Cryptography.CryptographicException) {
+                return null;
+            }
+        }
+
+        private static string UnprotectPassword(string s) {
+            try {
+                byte[] data = System.Security.Cryptography.ProtectedData.Unprotect(
+                                Convert.FromBase64String(s), PASSWORD_ENTROPY, System.Security.Cryptography.DataProtectionScope.CurrentUser);
+                return System.Text.Encoding.UTF8.GetString(data);
+            }
+            catch (FormatException) {
+                return null;
+            }
+            catch (System.Security.Cryptography.CryptographicException) {
+                return null;   // saved by another user or on another computer
             }
         }
         public string SocksNANetworks {

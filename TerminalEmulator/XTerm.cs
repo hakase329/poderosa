@@ -1991,11 +1991,28 @@ namespace Poderosa.Terminal {
         private class HyperlinkTable {
             public const int MAX_URI_LENGTH = 4096;
             private const int MAX_ID = 0xffff;
+            // maximum total length of the URIs. the oldest entries are removed if it is exceeded.
+            private const long MAX_TOTAL_URI_LENGTH = 4L * 1024 * 1024;
 
             private readonly Dictionary<int, string> _uris = new Dictionary<int, string>();
             private readonly Dictionary<int, string> _keys = new Dictionary<int, string>();
             private readonly Dictionary<string, int> _idsByKey = new Dictionary<string, int>();
+            private readonly Queue<KeyValuePair<int, string>> _order = new Queue<KeyValuePair<int, string>>();
+            private long _totalUriLength = 0;
             private int _lastId = 0;
+
+            private void RemoveEntry(int hyperlinkId) {
+                string oldUri;
+                if (_uris.TryGetValue(hyperlinkId, out oldUri)) {
+                    _totalUriLength -= oldUri.Length;
+                    _uris.Remove(hyperlinkId);
+                }
+                string oldKey;
+                if (_keys.TryGetValue(hyperlinkId, out oldKey)) {
+                    _idsByKey.Remove(oldKey);
+                    _keys.Remove(hyperlinkId);
+                }
+            }
 
             public int Register(string id, string uri) {
                 lock (this) {
@@ -2011,13 +2028,33 @@ namespace Poderosa.Terminal {
                     _lastId = newId;
 
                     // remove the old entry if the ID is reused
-                    string oldKey;
-                    if (_keys.TryGetValue(newId, out oldKey)) {
-                        _idsByKey.Remove(oldKey);
-                        _keys.Remove(newId);
+                    RemoveEntry(newId);
+
+                    // remove the oldest entries to limit the memory usage.
+                    // the hyperlinks of the removed entries are no longer active.
+                    while (_order.Count > 0 && _totalUriLength + uri.Length > MAX_TOTAL_URI_LENGTH) {
+                        var oldest = _order.Dequeue();
+                        string current;
+                        if (_uris.TryGetValue(oldest.Key, out current) && Object.ReferenceEquals(current, oldest.Value)) {
+                            RemoveEntry(oldest.Key);
+                        }
                     }
 
                     _uris[newId] = uri;
+                    _totalUriLength += uri.Length;
+                    _order.Enqueue(new KeyValuePair<int, string>(newId, uri));
+
+                    // discard stale entries (entries whose ID was reused) to avoid holding old URIs
+                    if (_order.Count > _uris.Count * 2 + 16) {
+                        var live = _order.Where(e => {
+                            string current;
+                            return _uris.TryGetValue(e.Key, out current) && Object.ReferenceEquals(current, e.Value);
+                        }).ToList();
+                        _order.Clear();
+                        foreach (var e in live) {
+                            _order.Enqueue(e);
+                        }
+                    }
                     if (key != null) {
                         _keys[newId] = key;
                         _idsByKey[key] = newId;
@@ -3347,7 +3384,9 @@ namespace Poderosa.Terminal {
             RectArea rect;
             ushort sum = 0;
 
-            if (ReadRectAreaFromParameters(p, 2, vp, out rect)) {
+            // The checksum of a small area reveals the characters on the screen to the remote host.
+            // If it is not allowed, a fixed checksum is reported so that the application doesn't wait for the response.
+            if (GEnv.Options.AllowChecksumRectRequest && ReadRectAreaFromParameters(p, 2, vp, out rect)) {
                 Document.UpdateCurrentLine(_manipulator);
 
                 int bottomLineNumber = vp.ToLineNumber(rect.Bottom);
@@ -3492,7 +3531,9 @@ namespace Poderosa.Terminal {
                     }
                 case 20:
                 case 21: {
-                        string label = Document.SubCaption;
+                        // The title can be set by the remote host, and the report is sent back as an input.
+                        // If it is not allowed, an empty title is reported.
+                        string label = GEnv.Options.AllowWindowTitleReport ? Document.SubCaption : "";
                         string ascii_label = new String(label.Select(ch => (ch >= 0x20 && ch <= 0x7e) ? ch : '_').ToArray());
                         if (cmd == 20) {
                             // Report xterm window's icon label

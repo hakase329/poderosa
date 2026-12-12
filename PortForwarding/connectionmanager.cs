@@ -167,7 +167,7 @@ namespace Poderosa.PortForwarding {
             con.PreferableCipherAlgorithms = SSHUtil.ParseCipherAlgorithm(Env.Options.CipherAlgorithmOrder);
             con.PreferableHostKeyAlgorithms = SSHUtil.ParsePublicKeyAlgorithm(Env.Options.HostKeyAlgorithmOrder);
             con.WindowSize = Env.Options.SSHWindowSize;
-            con.CheckMACError = Env.Options.SSHCheckMAC;
+            con.CheckMACError = true;   // SSHCheckMAC option is ignored. disabling MAC check allows tampering of the data.
             if (_keycheck != null)
                 con.VerifySSHHostKey = this.CheckKey;
 

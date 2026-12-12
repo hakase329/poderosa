@@ -79,32 +79,42 @@ namespace Poderosa.Usability {
             string local = (info.Protocol == SSHProtocol.SSH1) ? _dataForSSH1[ToKeyString(info)] : _dataForSSH2[ToKeyString(info)];
 
             if (local == null) {
-                return AskUserReliability(info, keystr, "Message.HostKeyChecker.AskHostKeyRegister");
+                return AskUserReliability(info, keystr, "Message.HostKeyChecker.AskHostKeyRegister", false);
             }
             else if (keystr != local) {
-                return AskUserReliability(info, keystr, "Message.HostKeyChecker.AskHostKeyRenew");
+                // the host key was changed. it may be a man-in-the-middle attack.
+                return AskUserReliability(info, keystr, "Message.HostKeyChecker.AskHostKeyRenew", true);
             }
             else
                 return true;
         }
 
-        private bool AskUserReliability(ISSHHostKeyInformationProvider info, string keystr, string message_text_id) {
+        private bool AskUserReliability(ISSHHostKeyInformationProvider info, string keystr, string message_text_id, bool keyChanged) {
             //比較結果に基づく処理
             IPoderosaForm form = UsabilityPlugin.Instance.WindowManager.ActiveWindow;
             Debug.Assert(form.AsForm().InvokeRequired); //別スレッドで実行しているはず
 
-            //fingerprint
-            StringBuilder bld = new StringBuilder();
+            //fingerprint (SHA256 is shown in the same format as OpenSSH, MD5 is also shown for comparison with old tools)
+            StringBuilder md5 = new StringBuilder();
             byte[] fingerprint = info.HostKeyFingerPrint;
             for (int i = 0; i < fingerprint.Length; i++) {
-                if (bld.Length > 0)
-                    bld.Append(':');
-                bld.Append(fingerprint[i].ToString("x2"));
+                if (md5.Length > 0)
+                    md5.Append(':');
+                md5.Append(fingerprint[i].ToString("x2"));
             }
+            string sha256 = Convert.ToBase64String(info.HostKeySHA256FingerPrint).TrimEnd('=');
 
-            string message = String.Format("ssh hostkey fingerprint {0}\n\n{1}", bld.ToString(), UsabilityPlugin.Strings.GetString(message_text_id));
+            string message = String.Format("{0}:{1}\n\nssh hostkey fingerprint\n  SHA256:{2}\n  MD5:{3}\n\n{4}",
+                                info.HostName, info.PortNumber, sha256, md5.ToString(), UsabilityPlugin.Strings.GetString(message_text_id));
 
-            if (form.AskUserYesNo(message) == DialogResult.Yes) {
+            // if the host key was changed, show a warning and make "No" the default button.
+            MessageBoxIcon icon = keyChanged ? MessageBoxIcon.Warning : MessageBoxIcon.Question;
+            MessageBoxDefaultButton defaultButton = keyChanged ? MessageBoxDefaultButton.Button2 : MessageBoxDefaultButton.Button1;
+            Form owner = form.AsForm();
+            Func<DialogResult> ask = () => MessageBox.Show(owner, message, "Poderosa", MessageBoxButtons.YesNo, icon, defaultButton);
+            DialogResult result = owner.InvokeRequired ? (DialogResult)owner.Invoke(ask) : ask();
+
+            if (result == DialogResult.Yes) {
                 Update(info, keystr, true);
                 return true;
             }

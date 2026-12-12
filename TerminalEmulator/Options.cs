@@ -279,6 +279,24 @@ namespace Poderosa.Terminal {
             set;
         }
 
+        /// <summary>
+        /// <ja>DECRQCRA (矩形領域のチェックサム要求) に応答するかどうか。画面の内容を読み取られるため、初期値は無効。</ja>
+        /// <en>Setting whether DECRQCRA (request checksum of rectangular area) is responded. Disabled by default because the screen content can be read by it.</en>
+        /// </summary>
+        bool AllowChecksumRectRequest {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// <ja>CSI 20 t / CSI 21 t (ウィンドウタイトルの報告) に応答するかどうか。リモートが設定した文字列が入力として送り返されるため、初期値は無効。</ja>
+        /// <en>Setting whether CSI 20 t / CSI 21 t (report window title) is responded. Disabled by default because the text set by the remote host is sent back as an input.</en>
+        /// </summary>
+        bool AllowWindowTitleReport {
+            get;
+            set;
+        }
+
 
         //PreferenceEditorのみで編集可能
         Keys IntelliSenseKey {
@@ -362,6 +380,8 @@ namespace Poderosa.Terminal {
         // Copy and Paste
         private IBoolPreferenceItem _alertOnPasteNewLineChar;
         private IBoolPreferenceItem _allowOSC52ClipboardWrite;
+        private IBoolPreferenceItem _allowChecksumRectRequest;
+        private IBoolPreferenceItem _allowWindowTitleReport;
 
         //PreferenceEditorのみ
         private bool _parseKeyRequired;
@@ -438,6 +458,8 @@ namespace Poderosa.Terminal {
             // Copy and Paste
             _alertOnPasteNewLineChar = builder.DefineBoolValue(_folder, "alertOnPasteNewLineChar", true, null);
             _allowOSC52ClipboardWrite = builder.DefineBoolValue(_folder, "allowOSC52ClipboardWrite", false, null);
+            _allowChecksumRectRequest = builder.DefineBoolValue(_folder, "allowChecksumRectRequest", false, null);
+            _allowWindowTitleReport = builder.DefineBoolValue(_folder, "allowWindowTitleReport", false, null);
 
             //PreferenceEditorのみ
             _intelliSenseKey = builder.DefineStringValue(_folder, "intelliSenseKey", "Ctrl+OemPeriod", PreferenceValidatorUtil.KeyWithModifierValidator);
@@ -502,6 +524,8 @@ namespace Poderosa.Terminal {
             // Copy and Paste
             _alertOnPasteNewLineChar = ConvertItem(src._alertOnPasteNewLineChar);
             _allowOSC52ClipboardWrite = ConvertItem(src._allowOSC52ClipboardWrite);
+            _allowChecksumRectRequest = ConvertItem(src._allowChecksumRectRequest);
+            _allowWindowTitleReport = ConvertItem(src._allowWindowTitleReport);
 
             //PreferenceEditorのみ
             _intelliSenseKey = ConvertItem(src._intelliSenseKey);
@@ -885,6 +909,24 @@ namespace Poderosa.Terminal {
             }
             set {
                 _allowOSC52ClipboardWrite.Value = value;
+            }
+        }
+
+        public bool AllowChecksumRectRequest {
+            get {
+                return _allowChecksumRectRequest.Value;
+            }
+            set {
+                _allowChecksumRectRequest.Value = value;
+            }
+        }
+
+        public bool AllowWindowTitleReport {
+            get {
+                return _allowWindowTitleReport.Value;
+            }
+            set {
+                _allowWindowTitleReport.Value = value;
             }
         }
 

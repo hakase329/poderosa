@@ -35,6 +35,8 @@ namespace Poderosa.Terminal.Sixel {
         public const int MAX_IMAGE_WIDTH = 4096;
         public const int MAX_IMAGE_HEIGHT = 4096;
         public const int MAX_IMAGES = 32;
+        // maximum total pixels of the images except the image being constructed. (about 192 MB in 32bpp)
+        public const long MAX_TOTAL_PIXELS = 48L * 1024 * 1024;
     }
 
     /// <summary>
@@ -923,6 +925,11 @@ namespace Poderosa.Terminal.Sixel {
                     RemoveSixelImage(_sixelImages.First);
                 }
 
+                // limit the memory usage. the new image (last) is kept.
+                while (_sixelImages.Count > 1 && GetTotalPixelsExceptLast() > SixelConstants.MAX_TOTAL_PIXELS) {
+                    RemoveSixelImage(_sixelImages.First);
+                }
+
                 Debug.Print("sixel images: {0}", _sixelImages.Count);
             }
         }
@@ -961,6 +968,15 @@ namespace Poderosa.Terminal.Sixel {
                     node = prevNode;
                 }
             }
+        }
+
+        private long GetTotalPixelsExceptLast() {
+            long total = 0;
+            for (var node = _sixelImages.First; node != null && node != _sixelImages.Last; node = node.Next) {
+                Size size = node.Value.Size;
+                total += (long)size.Width * size.Height;
+            }
+            return total;
         }
 
         private void RemoveSixelImage(LinkedListNode<SixelImage> node) {

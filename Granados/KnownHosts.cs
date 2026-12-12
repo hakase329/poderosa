@@ -43,9 +43,16 @@ namespace Granados.KnownHosts {
         }
 
         /// <summary>
-        /// Finger print of the host key.
+        /// Finger print of the host key. (MD5)
         /// </summary>
         byte[] HostKeyFingerPrint {
+            get;
+        }
+
+        /// <summary>
+        /// Finger print of the host key. (SHA256)
+        /// </summary>
+        byte[] HostKeySHA256FingerPrint {
             get;
         }
     }

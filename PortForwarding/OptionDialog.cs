@@ -590,7 +590,9 @@ namespace Poderosa.PortForwarding {
             _hostKeyBox.SelectedIndex = SSHUtil.ParsePublicKeyAlgorithm(_options.HostKeyAlgorithmOrder[0]) == PublicKeyAlgorithm.DSA ? 0 : 1; //これはDSA/RSAのどちらかしかない
             _windowSizeBox.Text = _options.SSHWindowSize.ToString();
             _retainsPassphrase.Checked = _options.RetainsPassphrase;
-            _sshCheckMAC.Checked = _options.SSHCheckMAC;
+            // MAC is always checked. (the option is ignored)
+            _sshCheckMAC.Checked = true;
+            _sshCheckMAC.Enabled = false;
 
             //接続
             _useSocks.Checked = _options.UseSocks;

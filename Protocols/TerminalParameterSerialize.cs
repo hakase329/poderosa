@@ -125,9 +125,10 @@ namespace Poderosa.Protocols {
                     node.Set("passphrase", tp.PasswordOrPassphrase);
                 }
                 else if (options.PasswordSerialization == PasswordSerialization.Encrypted) {
-                    string pw = new SimpleStringEncrypt().EncryptString(tp.PasswordOrPassphrase);
+                    // DPAPI is used instead of SimpleStringEncrypt, because the key of SimpleStringEncrypt is public.
+                    string pw = UserPasswordProtector.Protect(tp.PasswordOrPassphrase);
                     if (pw != null) {
-                        node.Set("password", pw);
+                        node.Set("password-dpapi", pw);
                     }
                 }
             }
@@ -163,13 +164,22 @@ namespace Poderosa.Protocols {
                 tp.LetUserInputPassword = false;
             }
             else {
-                pw = node.Get("password", null);
+                pw = node.Get("password-dpapi", null);
                 if (pw != null) {
-                    pw = new SimpleStringEncrypt().DecryptString(pw);
+                    // null if the file was saved by another user or on another computer.
+                    // in that case, the user will be asked to input the password.
+                    pw = UserPasswordProtector.Unprotect(pw);
+                }
+                else {
+                    // old format
+                    pw = node.Get("password", null);
                     if (pw != null) {
-                        tp.PasswordOrPassphrase = pw;
-                        tp.LetUserInputPassword = false;
+                        pw = new SimpleStringEncrypt().DecryptString(pw);
                     }
+                }
+                if (pw != null) {
+                    tp.PasswordOrPassphrase = pw;
+                    tp.LetUserInputPassword = false;
                 }
             }
 

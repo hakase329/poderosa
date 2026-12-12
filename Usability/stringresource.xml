@@ -820,8 +820,8 @@ $Id: stringresource.xml,v 1.6 2012/06/02 15:01:10 kzmi Exp $
   <en>The public key of the SSH server is not cached in ssh_known_hosts. Do you wish to register it and continue?</en>
 </record>
 <record name="Message.HostKeyChecker.AskHostKeyRenew">
-  <ja>SSHサーバの公開鍵はssh_known_hostsに登録されているものと異なります。更新して続行しますか？</ja>
-  <en>The public key of the SSH server differs from the old key in ssh_known_hosts. Do you wish to renew it and continue?</en>
+  <ja>警告: SSHサーバの公開鍵が、ssh_known_hostsに登録されているものと異なります。サーバの再インストールなどで鍵が変わったと分かっている場合を除き、なりすまし (中間者攻撃) の可能性があります。更新して続行しますか？</ja>
+  <en>WARNING: The public key of the SSH server differs from the old key in ssh_known_hosts. Unless you know that the key was changed (e.g. by reinstalling the server), someone may be impersonating the server (man-in-the-middle attack). Do you wish to renew it and continue?</en>
 </record>
 
 

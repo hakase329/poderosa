@@ -26,6 +26,20 @@ using Poderosa.Util;
 using Granados;
 
 namespace Poderosa.Sessions {
+
+    /// <summary>
+    /// Terminal parameter that runs a program on the local computer.
+    /// </summary>
+    /// <remarks>
+    /// Used for confirming the execution when a shortcut file is opened.
+    /// </remarks>
+    public interface ILocalProgramParameter {
+        /// <summary>
+        /// Gets the command line of the program to run, or null if no program is run.
+        /// </summary>
+        string GetLocalProgramCommandLine();
+    }
+
     internal class ShortcutFileContent {
         private ITerminalSettings _settings;
         private ITerminalParameter _param;

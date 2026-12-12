@@ -327,6 +327,24 @@ New Line</value>
   <data name="Message.AskCloseTerminalSession">
     <value>A connection to {0} is active. Do you disconnect?</value>
   </data>
+  <data name="Message.ShortcutFile.ConfirmExecution">
+    <value>Opening this shortcut file will run the following program or macro on this computer.</value>
+  </data>
+  <data name="Message.ShortcutFile.File">
+    <value>File: {0}</value>
+  </data>
+  <data name="Message.ShortcutFile.ConfirmExecutionQuestion">
+    <value>Choose "Yes" only if you trust this file. Do you want to continue?</value>
+  </data>
+  <data name="Message.ShortcutFile.Program">
+    <value>Program: {0}</value>
+  </data>
+  <data name="Message.ShortcutFile.Cygwin">
+    <value>Cygwin shell: {0} (directory: {1})</value>
+  </data>
+  <data name="Message.ShortcutFile.Macro">
+    <value>Auto-exec macro: {0}</value>
+  </data>
   <data name="Caption.OpenShortcutFile">
     <value>Open shortcut to connection</value>
   </data>
@@ -355,7 +373,7 @@ New Line</value>
     <value>Include password or passphrase (not secure)</value>
   </data>
   <data name="Form.ShortcutFileOptionsDialog._encryptPasswordRadioButton">
-    <value>with basic encryption</value>
+    <value>with encryption (only for the current user on this PC)</value>
   </data>
   <data name="Form.ShortcutFileOptionsDialog._plaintextPasswordRadioButton">
     <value>without encryption (plaintext)</value>
