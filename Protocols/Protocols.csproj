@@ -118,6 +118,7 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.Security" />
   </ItemGroup>
   <ItemGroup>
     <None Include="CygwinBridge\cygwin-bridge32.exe">

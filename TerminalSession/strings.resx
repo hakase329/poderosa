@@ -373,7 +373,7 @@ New Line</value>
     <value>Include password or passphrase (not secure)</value>
   </data>
   <data name="Form.ShortcutFileOptionsDialog._encryptPasswordRadioButton">
-    <value>with basic encryption</value>
+    <value>with encryption (only for the current user on this PC)</value>
   </data>
   <data name="Form.ShortcutFileOptionsDialog._plaintextPasswordRadioButton">
     <value>without encryption (plaintext)</value>

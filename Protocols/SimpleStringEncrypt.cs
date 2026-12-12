@@ -20,10 +20,69 @@ using System.Text;
 
 namespace Poderosa.Protocols {
 
+    /// <summary>
+    /// Password protection using DPAPI (Data Protection API) of Windows.
+    /// </summary>
+    /// <remarks>
+    /// The protected data can be decrypted only by the same user on the same computer.
+    /// </remarks>
+    internal static class UserPasswordProtector {
+
+        // additional entropy to distinguish data protected by this class from other applications' data
+        private static readonly byte[] ENTROPY = Encoding.UTF8.GetBytes("Poderosa.ShortcutFile.Password");
+
+        /// <summary>
+        /// Protect string.
+        /// </summary>
+        /// <param name="text">Text to protect</param>
+        /// <returns>Base64-encoded protected data or null if failed</returns>
+        public static string Protect(string text) {
+            if (text == null)
+                return null;
+
+            try {
+                byte[] data = ProtectedData.Protect(Encoding.UTF8.GetBytes(text), ENTROPY, DataProtectionScope.CurrentUser);
+                return Convert.ToBase64String(data);
+            }
+            catch (Exception exception) {
+                RuntimeUtil.SilentReportException(exception);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Unprotect string.
+        /// </summary>
+        /// <param name="s">Base64-encoded protected data</param>
+        /// <returns>decrypted text or null if failed (e.g. protected by another user or on another computer)</returns>
+        public static string Unprotect(string s) {
+            if (String.IsNullOrEmpty(s))
+                return null;
+
+            try {
+                byte[] data = ProtectedData.Unprotect(Convert.FromBase64String(s), ENTROPY, DataProtectionScope.CurrentUser);
+                return Encoding.UTF8.GetString(data);
+            }
+            catch (FormatException exception) { // broken base64 data
+                System.Diagnostics.Debug.WriteLine(exception.Message);
+                return null;
+            }
+            catch (CryptographicException exception) { // protected by another user or on another computer
+                System.Diagnostics.Debug.WriteLine(exception.Message);
+                return null;
+            }
+        }
+    }
+
 
     /// <summary>
     /// Simple string encyption with constant key.
     /// </summary>
+    /// <remarks>
+    /// This is not secure because the key is constant.
+    /// This class is used only for reading old shortcut files.
+    /// Use <see cref="UserPasswordProtector"/> for saving passwords.
+    /// </remarks>
     internal class SimpleStringEncrypt {
 
         // Method : DES

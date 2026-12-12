@@ -19,6 +19,11 @@
       Shortcut files that only connect to SSH or Telnet hosts are opened
       without the confirmation as before.
 
+    * Security: The "encrypted" password in a shortcut file is now protected
+      by DPAPI of Windows, instead of DES with a fixed (public) key.
+      It can be decrypted only by the same user on the same computer.
+      Shortcut files saved by older versions can still be read.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.

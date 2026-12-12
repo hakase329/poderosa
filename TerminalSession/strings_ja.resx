@@ -373,7 +373,7 @@ New Line</value>
     <value>パスワードまたはパスフレーズを含める (安全ではありません)</value>
   </data>
   <data name="Form.ShortcutFileOptionsDialog._encryptPasswordRadioButton">
-    <value>簡単な暗号化を行う</value>
+    <value>暗号化する (このPCの同じユーザーだけが復号可能)</value>
   </data>
   <data name="Form.ShortcutFileOptionsDialog._plaintextPasswordRadioButton">
     <value>暗号化しない (プレーンテキスト)</value>
