@@ -413,6 +413,15 @@ namespace Poderosa.Terminal {
             return false;
         }
 
+        /// <summary>
+        /// Gets URI of the hyperlink (OSC 8).
+        /// </summary>
+        /// <param name="hyperlinkId">hyperlink ID stored in the cell</param>
+        /// <returns>URI, or null if it was not found.</returns>
+        public virtual string GetHyperlinkUri(int hyperlinkId) {
+            return null;
+        }
+
         #region IByteAsyncInputStream
         public void OnReception(ByteDataFragment data) {
             try {

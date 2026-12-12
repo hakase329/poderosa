@@ -8,6 +8,11 @@
       Redrawing is forced if the mode is not reset within 200 ms.
       DECRQM for the mode is also supported.
 
+    * Added: Support for hyperlinks by OSC 8.
+      The link is underlined and its URL is shown in the status bar
+      while the mouse pointer is on it. Ctrl+click opens the link.
+      Only "http" and "https" links are opened.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.

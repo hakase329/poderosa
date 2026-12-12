@@ -545,8 +545,26 @@ namespace Poderosa.Document {
         // bit 0 ..7  : B
         // bit 8 ..15 : G
         // bit 16..23 : R
+        // bit 24..31 : hyperlink ID (_foreColor: bit 0..7 of the ID, _backColor: bit 8..15 of the ID)
         private uint _foreColor;
         private uint _backColor;
+
+        private const uint COLOR_MASK = 0xffffffu;
+        private const uint HYPERLINK_MASK = 0xff000000u;
+
+        /// <summary>
+        /// Hyperlink ID (OSC 8), or 0 if the cell is not a part of a hyperlink.
+        /// </summary>
+        public int HyperlinkId {
+            get {
+                return (int)((_foreColor >> 24) | ((_backColor >> 24) << 8));
+            }
+            set {
+                uint id = (uint)value & 0xffffu;
+                _foreColor = (_foreColor & COLOR_MASK) | ((id & 0xffu) << 24);
+                _backColor = (_backColor & COLOR_MASK) | ((id >> 8) << 24);
+            }
+        }
 
         /// <summary>
         /// 24 bit fore color
@@ -556,7 +574,7 @@ namespace Poderosa.Document {
                 return Color.FromArgb((int)(_foreColor | 0xff000000u));
             }
             set {
-                _foreColor = (uint)(value.ToArgb() & 0xffffff);
+                _foreColor = (_foreColor & HYPERLINK_MASK) | ((uint)value.ToArgb() & COLOR_MASK);
             }
         }
 
@@ -568,7 +586,7 @@ namespace Poderosa.Document {
                 return Color.FromArgb((int)(_backColor | 0xff000000u));
             }
             set {
-                _backColor = (uint)(value.ToArgb() & 0xffffff);
+                _backColor = (_backColor & HYPERLINK_MASK) | ((uint)value.ToArgb() & COLOR_MASK);
             }
         }
 
@@ -1221,6 +1239,20 @@ namespace Poderosa.Document {
         }
 
         /// <summary>
+        /// Gets the hyperlink ID (OSC 8) of the specified cell.
+        /// </summary>
+        /// <param name="index">cell index</param>
+        /// <returns>hyperlink ID, or 0 if the cell is not a part of a hyperlink.</returns>
+        public int GetHyperlinkId(int index) {
+            lock (this) {
+                if (_color24 == null || index < 0 || index >= _color24.Length || index >= _displayLength) {
+                    return 0;
+                }
+                return _color24[index].HyperlinkId;
+            }
+        }
+
+        /// <summary>
         /// Clears content with the specified background color.
         /// </summary>
         /// <param name="dec">text decoration for specifying the background color, or null for using default attributes.</param>
@@ -1255,10 +1287,11 @@ namespace Poderosa.Document {
         /// <param name="attr">attributes to fill cells</param>
         /// <param name="color">24 bit colors to fill cells</param>
         private void Fill(int start, int end, GChar ch, GAttr attr, GColor24 color) {
-            bool uses24bitColor = attr.Uses24bitColor;
-            if (uses24bitColor && _color24 == null) {
+            if (attr.Uses24bitColor && _color24 == null) {
                 _color24 = new GColor24[_cell.Length];
             }
+            // _color24 is also overwritten if it exists, for clearing hyperlink IDs.
+            bool uses24bitColor = _color24 != null;
 
             GCell fillCell = new GCell(ch, attr + GAttrFlags.SameToPrevious - GAttrFlags.Protected);
 
@@ -1289,10 +1322,11 @@ namespace Poderosa.Document {
         /// <param name="attr">attributes to fill cells</param>
         /// <param name="color">24 bit colors to fill cells</param>
         private void FillSelective(int start, int end, GChar ch, GAttr attr, GColor24 color) {
-            bool uses24bitColor = attr.Uses24bitColor;
-            if (uses24bitColor && _color24 == null) {
+            if (attr.Uses24bitColor && _color24 == null) {
                 _color24 = new GColor24[_cell.Length];
             }
+            // _color24 is also overwritten if it exists, for clearing hyperlink IDs.
+            bool uses24bitColor = _color24 != null;
 
             GCell fillCell = new GCell(ch, attr + GAttrFlags.SameToPrevious - GAttrFlags.Protected);
 
@@ -2105,6 +2139,18 @@ namespace Poderosa.Document {
         /// <param name="dec">text decoration of the character.</param>
         /// <returns>the next index</returns>
         public int PutChar(int index, UnicodeChar ch, TextDecoration dec) {
+            return PutChar(index, ch, dec, 0);
+        }
+
+        /// <summary>
+        /// Write one character to the specified position.
+        /// </summary>
+        /// <param name="index">index to write a character.</param>
+        /// <param name="ch">character to write.</param>
+        /// <param name="dec">text decoration of the character.</param>
+        /// <param name="hyperlinkId">hyperlink ID (OSC 8) of the character, or 0.</param>
+        /// <returns>the next index</returns>
+        public int PutChar(int index, UnicodeChar ch, TextDecoration dec, int hyperlinkId) {
             if (index < 0) {
                 return index;
             }
@@ -2112,6 +2158,7 @@ namespace Poderosa.Document {
             GChar newChar = new GChar(ch);
             GAttr newAttr = dec.Attr;
             GColor24 newColor = dec.Color24;
+            newColor.HyperlinkId = hyperlinkId;
 
             // expand as needed to avoid errors in unexpected status.
             ExpandBuffer(index + (newChar.IsWideWidth ? 2 : 1));
@@ -2677,7 +2724,8 @@ namespace Poderosa.Document {
             bool tempUses24bitColor = false;
             int lastCharIndex = -1;
             for (int i = 0; i < _cell.Length; i++) {
-                tempUses24bitColor |= _cell[i].Attr.Uses24bitColor;
+                // 24 bit color array is also required for keeping hyperlink IDs
+                tempUses24bitColor |= _cell[i].Attr.Uses24bitColor || _color24[i].HyperlinkId != 0;
                 if (!_cell[i].Attr.IsDefault || _cell[i].Char.CodePoint != 0u) {
                     lastCharIndex = i;
                 }

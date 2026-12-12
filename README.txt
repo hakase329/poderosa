@@ -16,7 +16,8 @@ Poderosa 4.8.1 をもとにした非公式の fork 版です。
 Claude Code を快適に使うために、足りなかった機能を追加しています。
 追加した機能はすべてオプションで有効・無効を切り替えられ、
 初期状態では本家 4.8.1 と同じ動作になります
-（Shift を押しながらのマウス操作と、ショートカットキーの初期値を除く）。
+（Shift を押しながらのマウス操作、ショートカットキーの初期値、
+ OSC 8 のハイパーリンクと画面の同期更新への対応を除く）。
 
 この fork 版の不具合は、本家 Poderosa プロジェクトには報告しないでください。
 
@@ -43,6 +44,11 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
    Segoe UI Symbol -> Segoe UI Emoji の順で代わりのフォントで表示する設定
      オプション > 表示 > フォント選択
      「グリフが無い文字を代替フォントで表示」
+
+ - OSC 8 によるハイパーリンクに対応
+     リンクにマウスを乗せると下線が出て、ステータスバーに URL を表示します。
+     Ctrl を押しながらクリックすると開きます (http と https のみ)。
+     通常のクリックやドラッグは、これまでどおり文字の選択になります。
 
  - 画面の同期更新 (DEC プライベートモード 2026) に対応
      ESC [ ? 2026 h から ESC [ ? 2026 l までの間は画面の再描画を保留し、
@@ -76,6 +82,10 @@ Changes from Poderosa 4.8.1:
    fallback fonts (Segoe UI Symbol, then Segoe UI Emoji)
      Options > Display > Font
 
+ - Hyperlinks by OSC 8
+     The link is underlined and its URL is shown in the status bar
+     on mouse hover. Ctrl+click opens it (http and https only).
+
  - Synchronized output (DEC private mode 2026)
      Redrawing is suspended while the mode is set (up to 200 ms).
 
@@ -85,6 +95,7 @@ Changes from Poderosa 4.8.1:
    by mistake. They can be assigned in Options > Command > Window.
 
 All of the new options are off by default.
+Hyperlinks (OSC 8) and the synchronized output are always supported.
 See ChangeLog.txt for details.
 
 ==========================================================================
