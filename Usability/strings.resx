@@ -304,6 +304,9 @@
   <data name="Form.OptionDialog._send0x7FByBack">
     <value>Send 0x7F by Bac&amp;kSpace key</value>
   </data>
+  <data name="Form.OptionDialog._sendBackTabByShiftTab">
+    <value>Send ESC [ Z by Shift+&amp;Tab key</value>
+  </data>
   <data name="Form.OptionDialog._zone0x1FLabel">
     <value>Transmission of &amp;0x1C-0x1F</value>
   </data>

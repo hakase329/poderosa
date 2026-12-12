@@ -46,6 +46,7 @@ namespace Poderosa.Forms {
         private ComboBox _viewSplitModifierBox;
         private CheckBox _send0x7FByDel;
         private CheckBox _send0x7FByBack;
+        private CheckBox _sendBackTabByShiftTab;
         private Label _zone0x1FLabel;
         private ComboBox _zone0x1FBox;
         private Label _autoKeySettingsLabel;
@@ -68,6 +69,7 @@ namespace Poderosa.Forms {
             this._rightAltKeyAction = new ComboBox();
             this._send0x7FByDel = new CheckBox();
             this._send0x7FByBack = new CheckBox();
+            this._sendBackTabByShiftTab = new CheckBox();
             this._zone0x1FLabel = new Label();
             this._zone0x1FBox = new ComboBox();
             this._autoKeySettingsLabel = new Label();
@@ -98,6 +100,7 @@ namespace Poderosa.Forms {
                 _leftAltKeyLabel, _leftAltKeyAction,
                 _rightAltKeyLabel, _rightAltKeyAction,
                 _send0x7FByDel, _send0x7FByBack,
+                _sendBackTabByShiftTab,
                 _zone0x1FLabel, _zone0x1FBox,
                 _autoKeySettingsLabel, _autoKeySettingsBox,
                 _customKeySettingsLabel, _customKeySettingsBox
@@ -109,7 +112,7 @@ namespace Poderosa.Forms {
             _mouseGroup.FlatStyle = FlatStyle.System;
 
             _keyboardGroup.Location = new Point(8, 152);
-            _keyboardGroup.Size = new Size(408, 162);
+            _keyboardGroup.Size = new Size(408, 186);
             _keyboardGroup.TabIndex = 1;
             _keyboardGroup.FlatStyle = FlatStyle.System;
 
@@ -236,52 +239,61 @@ namespace Poderosa.Forms {
             this._send0x7FByBack.Size = new System.Drawing.Size(192, 20);
             this._send0x7FByBack.TabIndex = 5;
             this._send0x7FByBack.CheckedChanged += new EventHandler(AdjustAutoKeySettings);
-            // 
+            //
+            // _sendBackTabByShiftTab
+            //
+            this._sendBackTabByShiftTab.Location = new System.Drawing.Point(8, 90);
+            this._sendBackTabByShiftTab.Name = "_sendBackTabByShiftTab";
+            this._sendBackTabByShiftTab.FlatStyle = FlatStyle.System;
+            this._sendBackTabByShiftTab.Size = new System.Drawing.Size(384, 20);
+            this._sendBackTabByShiftTab.TabIndex = 6;
+            this._sendBackTabByShiftTab.CheckedChanged += new EventHandler(AdjustAutoKeySettings);
+            //
             // _zone0x1FLabel
-            // 
-            this._zone0x1FLabel.Location = new System.Drawing.Point(8, 90);
+            //
+            this._zone0x1FLabel.Location = new System.Drawing.Point(8, 114);
             this._zone0x1FLabel.Name = "_zone0x1FLabel";
             this._zone0x1FLabel.Size = new System.Drawing.Size(176, 23);
-            this._zone0x1FLabel.TabIndex = 6;
+            this._zone0x1FLabel.TabIndex = 7;
             this._zone0x1FLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
+            //
             // _zone0x1FBox
-            // 
+            //
             this._zone0x1FBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this._zone0x1FBox.Location = new System.Drawing.Point(240, 90);
+            this._zone0x1FBox.Location = new System.Drawing.Point(240, 114);
             this._zone0x1FBox.Name = "_zone0x1FBox";
             this._zone0x1FBox.Size = new System.Drawing.Size(152, 19);
-            this._zone0x1FBox.TabIndex = 7;
+            this._zone0x1FBox.TabIndex = 8;
             this._zone0x1FBox.SelectedIndexChanged += new EventHandler(AdjustAutoKeySettings);
-            // 
+            //
             // _autoKeySettingsLabel
-            // 
-            this._autoKeySettingsLabel.Location = new System.Drawing.Point(8, 114);
+            //
+            this._autoKeySettingsLabel.Location = new System.Drawing.Point(8, 138);
             this._autoKeySettingsLabel.Name = "_autoKeySettingsLabel";
             this._autoKeySettingsLabel.Size = new System.Drawing.Size(120, 23);
-            this._autoKeySettingsLabel.TabIndex = 8;
+            this._autoKeySettingsLabel.TabIndex = 9;
             this._autoKeySettingsLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
+            //
             // _autoKeySettingsBox
-            // 
-            this._autoKeySettingsBox.Location = new System.Drawing.Point(144, 114);
+            //
+            this._autoKeySettingsBox.Location = new System.Drawing.Point(144, 138);
             this._autoKeySettingsBox.Size = new System.Drawing.Size(248, 23);
-            this._autoKeySettingsBox.TabIndex = 9;
+            this._autoKeySettingsBox.TabIndex = 10;
             this._autoKeySettingsBox.Enabled = false;
-            // 
+            //
             // _customKeySettingsLabel
-            // 
-            this._customKeySettingsLabel.Location = new System.Drawing.Point(8, 138);
+            //
+            this._customKeySettingsLabel.Location = new System.Drawing.Point(8, 162);
             this._customKeySettingsLabel.Name = "_autoKeySettingsLabel";
             this._customKeySettingsLabel.Size = new System.Drawing.Size(120, 23);
-            this._customKeySettingsLabel.TabIndex = 10;
+            this._customKeySettingsLabel.TabIndex = 11;
             this._customKeySettingsLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
+            //
             // _customKeySettingsBox
-            // 
-            this._customKeySettingsBox.Location = new System.Drawing.Point(144, 138);
+            //
+            this._customKeySettingsBox.Location = new System.Drawing.Point(144, 162);
             this._customKeySettingsBox.Size = new System.Drawing.Size(248, 50);
-            this._customKeySettingsBox.TabIndex = 11;
+            this._customKeySettingsBox.TabIndex = 12;
             this._customKeySettingsBox.WordWrap = true;
 
             this.BackColor = SystemColors.Window;
@@ -294,6 +306,7 @@ namespace Poderosa.Forms {
             this._rightAltKeyLabel.Text = sr.GetString("Form.OptionDialog._rightAltKeyLabel");
             this._send0x7FByDel.Text = sr.GetString("Form.OptionDialog._send0x7FByDel");
             this._send0x7FByBack.Text = sr.GetString("Form.OptionDialog._send0x7FByBack");
+            this._sendBackTabByShiftTab.Text = sr.GetString("Form.OptionDialog._sendBackTabByShiftTab");
             this._autoCopyByLeftButton.Text = sr.GetString("Form.OptionDialog._autoCopyByLeftButton");
             this._viewSplitModifierLabel.Text = sr.GetString("Form.OptionDialog._viewSplitModifierLabel");
             this._rightButtonActionLabel.Text = sr.GetString("Form.OptionDialog._rightButtonActionLabel");
@@ -337,6 +350,7 @@ namespace Poderosa.Forms {
             _rightAltKeyAction.SelectedItem = options.RightAltKey;          // select EnumListItem<T> by T
             _send0x7FByDel.Checked = options.Send0x7FByDel;
             _send0x7FByBack.Checked = options.Send0x7FByBack;
+            _sendBackTabByShiftTab.Checked = options.SendBackTabByShiftTab;
             _autoCopyByLeftButton.Checked = window_options.AutoCopyByLeftButton;
             _rightButtonAction.SelectedItem = options.RightButtonAction;    // select EnumListItem<T> by T
             _middleButtonAction.SelectedItem = options.MiddleButtonAction;  // select EnumListItem<T> by T
@@ -366,6 +380,7 @@ namespace Poderosa.Forms {
                 options.RightAltKey = ((EnumListItem<AltKeyAction>)_rightAltKeyAction.SelectedItem).Value;
                 options.Send0x7FByDel = _send0x7FByDel.Checked;
                 options.Send0x7FByBack = _send0x7FByBack.Checked;
+                options.SendBackTabByShiftTab = _sendBackTabByShiftTab.Checked;
                 options.Zone0x1F = ((EnumListItem<KeyboardStyle>)_zone0x1FBox.SelectedItem).Value;
                 itemname = "Custom Key Setting";
                 KeyFunction.Parse(_customKeySettingsBox.Text); //パースできればOK
@@ -401,6 +416,11 @@ namespace Poderosa.Forms {
                 if (bld.Length > 0)
                     bld.Append(", ");
                 bld.Append("Back=0x7F");
+            }
+            if (_sendBackTabByShiftTab.Checked) {
+                if (bld.Length > 0)
+                    bld.Append(", ");
+                bld.Append("Shift+Tab=0x1B[Z");
             }
 
             KeyboardStyle ks = ((EnumListItem<KeyboardStyle>)_zone0x1FBox.SelectedItem).Value;
