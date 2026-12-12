@@ -41,6 +41,8 @@ namespace Poderosa.View {
                 storage.Set("enable-bold-style", "false");
             if (prof.ForceBoldStyle)
                 storage.Set("force-bold-style", "true");
+            if (prof.EnableFontFallback)
+                storage.Set("font-fallback", "true");
             storage.Set("text-color", prof.ForeColor.Name);
             storage.Set("back-color", prof.BackColor.Name);
             if (prof.BackgroundImageFileName.Length > 0) {
@@ -64,6 +66,7 @@ namespace Poderosa.View {
             prof.UseClearType = ParseUtil.ParseBool(storage.Get("clear-type"), false);
             prof.EnableBoldStyle = ParseUtil.ParseBool(storage.Get("enable-bold-style"), true);
             prof.ForceBoldStyle = ParseUtil.ParseBool(storage.Get("force-bold-style"), false);
+            prof.EnableFontFallback = ParseUtil.ParseBool(storage.Get("font-fallback"), false);
             prof.ForeColor = ParseUtil.ParseColor(storage.Get("text-color"), Color.FromKnownColor(KnownColor.WindowText));
             prof.BackColor = ParseUtil.ParseColor(storage.Get("back-color"), Color.FromKnownColor(KnownColor.Window));
             prof.ImageStyle = ParseUtil.ParseEnum<ImageStyle>(storage.Get("back-style"), ImageStyle.Center);

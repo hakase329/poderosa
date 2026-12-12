@@ -157,6 +157,14 @@ namespace Poderosa.Terminal {
             get;
             set;
         }
+        /// <summary>
+        /// <ja>フォントに文字のグリフが無い場合に代わりのフォント (Segoe UI Symbol, Segoe UI Emoji) を使用するかどうか</ja>
+        /// <en>Whether the fallback fonts (Segoe UI Symbol, Segoe UI Emoji) are used for the characters that the font doesn't have a glyph for</en>
+        /// </summary>
+        bool EnableFontFallback {
+            get;
+            set;
+        }
         bool EnableBoldStyle {
             get;
             set;
@@ -294,6 +302,7 @@ namespace Poderosa.Terminal {
         private IBoolPreferenceItem _useClearType;
         private IBoolPreferenceItem _enableBoldStyle;
         private IBoolPreferenceItem _forceBoldStyle;
+        private IBoolPreferenceItem _enableFontFallback;
         private ColorPreferenceItem _bgColor;
         private ColorPreferenceItem _textColor;
         private IIntPreferenceItem _lineSpacing;
@@ -371,6 +380,7 @@ namespace Poderosa.Terminal {
             _useClearType = builder.DefineBoolValue(_folder, "useClearType", true, null);
             _enableBoldStyle = builder.DefineBoolValue(_folder, "enableBoldStyle", true, null);
             _forceBoldStyle = builder.DefineBoolValue(_folder, "forceBoldStyle", false, null);
+            _enableFontFallback = builder.DefineBoolValue(_folder, "enableFontFallback", false, null);
             _lineSpacing = builder.DefineIntValue(_folder, "lineSpacing", 0, PreferenceValidatorUtil.IntRangeValidator(0, 10));
             _bgColor = new ColorPreferenceItem(builder.DefineStringValue(_folder, "bgColor", "Window", null), KnownColor.Window);
             _textColor = new ColorPreferenceItem(builder.DefineStringValue(_folder, "textColor", "WindowText", null), KnownColor.WindowText);
@@ -433,6 +443,7 @@ namespace Poderosa.Terminal {
             _useClearType = ConvertItem(src._useClearType);
             _enableBoldStyle = ConvertItem(src._enableBoldStyle);
             _forceBoldStyle = ConvertItem(src._forceBoldStyle);
+            _enableFontFallback = ConvertItem(src._enableFontFallback);
             _lineSpacing = ConvertItem(src._lineSpacing);
             _bgColor = ConvertItem(src._bgColor);
             _textColor = ConvertItem(src._textColor);
@@ -647,6 +658,15 @@ namespace Poderosa.Terminal {
             }
             set {
                 _forceBoldStyle.Value = value;
+            }
+        }
+
+        public bool EnableFontFallback {
+            get {
+                return _enableFontFallback.Value;
+            }
+            set {
+                _enableFontFallback.Value = value;
             }
         }
 
@@ -889,6 +909,7 @@ namespace Poderosa.Terminal {
             p.UseClearType = _useClearType.Value;
             p.EnableBoldStyle = _enableBoldStyle.Value;
             p.ForceBoldStyle = _forceBoldStyle.Value;
+            p.EnableFontFallback = _enableFontFallback.Value;
             p.LineSpacing = _lineSpacing.Value;
             p.ESColorSet = (EscapesequenceColorSet)this.EscapeSequenceColorSet.Clone();
             p.DarkenEsColorForBackground = this.DarkenEsColorForBackground;

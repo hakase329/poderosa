@@ -831,6 +831,17 @@ namespace Poderosa.Document {
         private static char[] _copyTempBuff;
         [ThreadStatic]
         private static int[] _copyDxBuff;
+        [ThreadStatic]
+        private static sbyte[] _fontIndexBuff;
+
+        // Returns thread-local temporary buffer for internal use.
+        private sbyte[] GetInternalTemporaryFontIndexBuffer(int minLen) {
+            sbyte[] buff = _fontIndexBuff;
+            if (buff == null || buff.Length < minLen) {
+                buff = _fontIndexBuff = new sbyte[minLen];
+            }
+            return buff;
+        }
 
         // Returns thread-local temporary buffer for internal use.
         private char[] GetInternalTemporaryCharBuffer(int minLen) {
@@ -1495,8 +1506,12 @@ namespace Poderosa.Document {
                     GAttr attr = _cell[cellStart].Attr;
                     GColor24 color24 = (_color24 != null) ? _color24[cellStart] : new GColor24();
 
-                    IntPtr hFont = prof.CalcHFONT(attr, lineRenderingType);
+                    FontHandle fontHandle = prof.CalcFontHandle(attr, lineRenderingType);
+                    IntPtr hFont = fontHandle.HFONT;
                     Win32.SelectObject(hdc, hFont);
+
+                    // font fallback is supported only in the normal (single width, single height) line
+                    bool fontFallbackEnabled = prof.EnableFontFallback && lineRenderingType == LineRenderingType.Normal;
 
                     Color foreColor;
                     Color backColor;
@@ -1513,12 +1528,25 @@ namespace Poderosa.Document {
                         int[] dxBuf = GetInternalTemporaryDxBuffer((cellEnd - cellStart) * 2);
                         int dxBufIndex = 0;
 
+                        // index of the font for each UTF-16 char (-1: font of the attribute, 0 or more: fallback font)
+                        sbyte[] fontIndexBuf = fontFallbackEnabled ? GetInternalTemporaryFontIndexBuffer((cellEnd - cellStart) * 2) : null;
+                        bool useFallbackFont = false;
+
                         float curPosF = fx1;
                         int prevPos = (int)curPosF;
                         int cellIndex = cellStart;
                         while (cellIndex < cellEnd) {
                             GChar ch = NulToSpace(_cell[cellIndex].Char);
                             int addedChars = ch.WriteTo(tmpCharBuf, tmpCharBufLen);
+                            if (fontIndexBuf != null) {
+                                sbyte fontIndex = FindFontIndex(hdc, prof, fontHandle, attr, ch.CodePoint);
+                                if (fontIndex >= 0) {
+                                    useFallbackFont = true;
+                                }
+                                for (int i = 0; i < addedChars; i++) {
+                                    fontIndexBuf[tmpCharBufLen + i] = fontIndex;
+                                }
+                            }
                             tmpCharBufLen += addedChars;
                             if (ch.IsWideWidth) {
                                 if (ch.IsLeftHalf) {
@@ -1555,10 +1583,16 @@ namespace Poderosa.Document {
                             etoOpts = etoCommonOpts;
                         }
 
-                        unsafe {
-                            fixed (int* pDx = dxBuf)
-                            fixed (char* p = tmpCharBuf) {
-                                Win32.ExtTextOut(hdc, rect.left, rect.top + textYOffset, etoOpts, &rect, p, tmpCharBufLen, pDx);
+                        if (useFallbackFont) {
+                            RenderWithFallbackFonts(hdc, prof, fontHandle, attr, rect, textYOffset, etoCommonOpts, backColor,
+                                tmpCharBuf, tmpCharBufLen, dxBuf, fontIndexBuf);
+                        }
+                        else {
+                            unsafe {
+                                fixed (int* pDx = dxBuf)
+                                fixed (char* p = tmpCharBuf) {
+                                    Win32.ExtTextOut(hdc, rect.left, rect.top + textYOffset, etoOpts, &rect, p, tmpCharBufLen, pDx);
+                                }
                             }
                         }
 
@@ -1579,6 +1613,86 @@ namespace Poderosa.Document {
 
                     cellStart = cellEnd;
                     fx1 = fx2;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Determines the font for drawing the character.
+        /// </summary>
+        /// <param name="hdc">handle of the device context</param>
+        /// <param name="prof">profile settings</param>
+        /// <param name="fontHandle">font determined by the attribute</param>
+        /// <param name="attr">attribute of the character</param>
+        /// <param name="codePoint">code point of the character</param>
+        /// <returns>-1 if <paramref name="fontHandle"/> should be used, otherwise index of the fallback font.</returns>
+        private static sbyte FindFontIndex(IntPtr hdc, RenderProfile prof, FontHandle fontHandle, GAttr attr, uint codePoint) {
+            if (codePoint < 0x80u || fontHandle.HasGlyph(hdc, (int)codePoint)) {
+                return -1;
+            }
+            int fallbackCount = RenderProfile.FallbackFontCount;
+            for (int i = 0; i < fallbackCount; i++) {
+                if (prof.GetFallbackFont(i, attr).HasGlyph(hdc, (int)codePoint)) {
+                    return (sbyte)i;
+                }
+            }
+            return -1;  // no font has the glyph. use the original font.
+        }
+
+        /// <summary>
+        /// Draws characters switching the font for each segment.
+        /// </summary>
+        /// <remarks>
+        /// Each segment is drawn so that the baseline of the fallback font is aligned with the baseline of the original font.
+        /// </remarks>
+        private static void RenderWithFallbackFonts(
+                IntPtr hdc, RenderProfile prof, FontHandle fontHandle, GAttr attr,
+                Win32.RECT rect, int textYOffset, int etoCommonOpts, Color backColor,
+                char[] charBuf, int charBufLen, int[] dxBuf, sbyte[] fontIndexBuf) {
+
+            unsafe {
+                fixed (int* pDx = dxBuf)
+                fixed (char* p = charBuf) {
+                    if (backColor.A != 0) {
+                        // fill background
+                        Win32.SetBkColor(hdc, DrawUtil.ToCOLORREF(backColor));
+                        Win32.ExtTextOut(hdc, rect.left, rect.top + textYOffset, etoCommonOpts + Win32.ETO_OPAQUE, &rect, p, 0, null);
+                    }
+
+                    int baseAscent = fontHandle.GetAscent(hdc);
+                    int segStart = 0;
+                    int segX = rect.left;
+                    while (segStart < charBufLen) {
+                        sbyte fontIndex = fontIndexBuf[segStart];
+                        int segEnd = segStart + 1;
+                        int segWidth = dxBuf[segStart];
+                        while (segEnd < charBufLen && fontIndexBuf[segEnd] == fontIndex) {
+                            segWidth += dxBuf[segEnd];
+                            segEnd++;
+                        }
+
+                        int yOffset;
+                        int etoOpts;
+                        if (fontIndex < 0) {
+                            Win32.SelectObject(hdc, fontHandle.HFONT);
+                            yOffset = 0;
+                            etoOpts = etoCommonOpts;
+                        }
+                        else {
+                            FontHandle fallbackFont = prof.GetFallbackFont(fontIndex, attr);
+                            yOffset = baseAscent - fallbackFont.GetAscent(hdc);
+                            Win32.SelectObject(hdc, fallbackFont.HFONT);
+                            // don't draw outside of the cells
+                            etoOpts = etoCommonOpts | Win32.ETO_CLIPPED;
+                        }
+
+                        Win32.ExtTextOut(hdc, segX, rect.top + textYOffset + yOffset, etoOpts, &rect, p + segStart, segEnd - segStart, pDx + segStart);
+
+                        segX += segWidth;
+                        segStart = segEnd;
+                    }
+
+                    Win32.SelectObject(hdc, fontHandle.HFONT);
                 }
             }
         }

@@ -162,6 +162,46 @@ namespace Poderosa.View {
             }
         }
 
+        private FontGlyphCoverage _glyphCoverage;
+        private int _ascent;
+
+        /// <summary>
+        /// Whether this font has a glyph for the character.
+        /// </summary>
+        /// <param name="hdc">device context used for reading font information</param>
+        /// <param name="codePoint">Unicode code point</param>
+        /// <returns>true if this font has a glyph</returns>
+        public bool HasGlyph(IntPtr hdc, int codePoint) {
+            EnsureFontInfo(hdc);
+            return _glyphCoverage.HasGlyph(codePoint);
+        }
+
+        /// <summary>
+        /// Gets ascent of this font.
+        /// </summary>
+        /// <param name="hdc">device context used for reading font information</param>
+        /// <returns>ascent in pixels</returns>
+        public int GetAscent(IntPtr hdc) {
+            EnsureFontInfo(hdc);
+            return _ascent;
+        }
+
+        private void EnsureFontInfo(IntPtr hdc) {
+            if (_glyphCoverage != null) {
+                return;
+            }
+            lock (this) {
+                if (_glyphCoverage == null) {
+                    IntPtr prevFont = Win32.SelectObject(hdc, HFONT);
+                    Win32.TEXTMETRICW tm;
+                    _ascent = Win32.GetTextMetrics(hdc, out tm) ? tm.tmAscent : 0;
+                    FontGlyphCoverage coverage = FontGlyphCoverage.Load(hdc);
+                    Win32.SelectObject(hdc, prevFont);
+                    _glyphCoverage = coverage;
+                }
+            }
+        }
+
         public void Dispose() {
             if (_hFont != IntPtr.Zero)
                 Win32.DeleteObject(_hFont);
@@ -218,12 +258,28 @@ namespace Poderosa.View {
         private class Fonts {
             public readonly FontSizes Latin = new FontSizes();
             public readonly FontSizes CJK = new FontSizes();
+            public readonly FontSet[] Fallback = new FontSet[FALLBACK_FONT_NAMES.Length];
 
             public void Dispose() {
                 Latin.Dispose();
                 CJK.Dispose();
+                for (int i = 0; i < Fallback.Length; i++) {
+                    if (Fallback[i] != null) {
+                        Fallback[i].Dispose();
+                        Fallback[i] = null;
+                    }
+                }
             }
         }
+
+        /// <summary>
+        /// Names of the fonts used when the selected font doesn't have a glyph for the character.
+        /// They are used in this order.
+        /// </summary>
+        private static readonly string[] FALLBACK_FONT_NAMES = {
+            "Segoe UI Symbol",
+            "Segoe UI Emoji",
+        };
 
         private readonly Fonts _fonts = new Fonts();
 
@@ -233,6 +289,7 @@ namespace Poderosa.View {
         private bool _useClearType;
         private bool _enableBoldStyle;
         private bool _forceBoldStyle;
+        private bool _enableFontFallback;
 #if !MACRODOC
         private EscapesequenceColorSet _esColorSet;
 #endif
@@ -302,6 +359,19 @@ namespace Poderosa.View {
             }
             set {
                 _useClearType = value;
+            }
+        }
+
+        /// <summary>
+        /// <ja>trueにセットすると、フォントに文字のグリフが無い場合に Segoe UI Symbol、Segoe UI Emoji の順で代わりのフォントを使用して描画します。</ja>
+        /// <en>If this property is true, Segoe UI Symbol and Segoe UI Emoji are used in this order for the characters that the font doesn't have a glyph for.</en>
+        /// </summary>
+        public bool EnableFontFallback {
+            get {
+                return _enableFontFallback;
+            }
+            set {
+                _enableFontFallback = value;
             }
         }
 
@@ -438,6 +508,7 @@ namespace Poderosa.View {
             _useClearType = src._useClearType;
             _enableBoldStyle = src._enableBoldStyle;
             _forceBoldStyle = src._forceBoldStyle;
+            _enableFontFallback = src._enableFontFallback;
 
             _forecolor = src._forecolor;
             _bgcolor = src._bgcolor;
@@ -699,11 +770,46 @@ namespace Poderosa.View {
         }
 
         internal IntPtr CalcHFONT(GAttr attr, LineRenderingType renderingType) {
+            return CalcFontHandle(attr, renderingType).HFONT;
+        }
+
+        internal FontHandle CalcFontHandle(GAttr attr, LineRenderingType renderingType) {
             return CalcFontInternal(
                     attr.Has(GAttrFlags.UseCjkFont),
                     DetermineBold(attr),
                     renderingType
-            ).HFONT;
+            );
+        }
+
+        /// <summary>
+        /// Number of the fallback fonts.
+        /// </summary>
+        internal static int FallbackFontCount {
+            get {
+                return FALLBACK_FONT_NAMES.Length;
+            }
+        }
+
+        /// <summary>
+        /// Gets a fallback font.
+        /// </summary>
+        /// <param name="index">index of the fallback font (0: Segoe UI Symbol, 1: Segoe UI Emoji)</param>
+        /// <param name="attr">attribute of the character</param>
+        /// <returns>font handle</returns>
+        internal FontHandle GetFallbackFont(int index, GAttr attr) {
+            CreateSingleFonts();
+
+            FontSet fs = _fonts.Fallback[index];
+            if (fs == null) {
+                Font font = RuntimeUtil.CreateFont(FALLBACK_FONT_NAMES[index], _fontSize);
+                fs = new FontSet(
+                    normalFont: new FontHandle(font, _useClearType),
+                    boldFont: new FontHandle(new Font(font, font.Style | FontStyle.Bold), _useClearType)
+                );
+                _fonts.Fallback[index] = fs;
+            }
+
+            return DetermineBold(attr) ? fs.BoldFont : fs.NormalFont;
         }
 
         private FontHandle CalcFontInternal(bool useCjkFont, bool bold, LineRenderingType renderingType) {
