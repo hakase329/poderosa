@@ -21,6 +21,14 @@
       Applied only to normal (single width, single height) lines.
       (Options > Display > Font, off by default)
 
+    * Changed: No default shortcut key is assigned to "Close" (Alt+W),
+      "Make a horizontal split" (Alt+H) and "Make a vertical split" (Alt+J)
+      to avoid executing them by mistake.
+      They can be assigned in Options > Command > Window.
+
+    * Fixed: Assertion failure in debug build when "no shortcut key" is
+      allocated to a command in the option dialog.
+
     * Changed: The version is displayed as "4.8.1-cc.1" in the about box.
       This fork doesn't communicate with the original Poderosa running at
       the same time (the name of the named pipe includes "cc.1").
