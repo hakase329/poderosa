@@ -399,6 +399,10 @@ namespace Poderosa.Terminal {
             return false;
         }
 
+        public virtual bool IsMouseTrackingEnabled() {
+            return false;
+        }
+
         #region IByteAsyncInputStream
         public void OnReception(ByteDataFragment data) {
             try {

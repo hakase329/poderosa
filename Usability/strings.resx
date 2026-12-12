@@ -355,6 +355,9 @@
   <data name="Form.OptionDialog._alertOnPasteNewLineCharCheck">
     <value>Show alert when new-line character will be pasted</value>
   </data>
+  <data name="Form.OptionDialog._allowOSC52ClipboardWriteCheck">
+    <value>Allow writing to the clipboard by OSC 52</value>
+  </data>
   <data name="Form.OptionDialog._commandPanel">
     <value>Command</value>
   </data>
