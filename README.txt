@@ -1,3 +1,72 @@
+Poderosa (Claude Code friendly fork)
+
+This is an UNOFFICIAL fork of Poderosa, based on Poderosa 4.8.1.
+It fixes some points that are needed to use Claude Code comfortably.
+
+  Fork version : 4.8.1-cc.1
+  Repository   : https://github.com/hakase329/poderosa
+  Original     : https://github.com/poderosaproject/poderosa
+
+Please do not report problems of this fork to the original Poderosa project.
+
+--------------------------------------------------------------------------
+[日本語]
+
+Poderosa 4.8.1 をもとにした非公式の fork 版です。
+Claude Code を快適に使うために、足りなかった機能を追加しています。
+追加した機能はすべてオプションで有効・無効を切り替えられ、
+初期状態では本家 4.8.1 と同じ動作になります
+（Shift を押しながらのマウス操作を除く）。
+
+この fork 版の不具合は、本家 Poderosa プロジェクトには報告しないでください。
+
+追加・変更した内容:
+
+ - Shift+Tab で ESC [ Z (Back Tab) を送信する設定
+     オプション > 操作 > キーボード
+     「Shift+TabキーでESC [ Zを送信」
+
+ - OSC 52 による、クリップボードへの書き込み
+     オプション > ターミナル > コピーとペースト
+     「OSC 52によるクリップボードへの書き込みを許可」
+     (クリップボードの読み取り要求には、安全のため対応していません)
+
+ - Shift を押しながらのマウス操作で、アプリのマウス操作を回避して
+   Poderosa 本来の文字選択を行う (xterm と同じ動作)
+
+ - 選択中のフォントにグリフが無い文字を、
+   Segoe UI Symbol -> Segoe UI Emoji の順で代わりのフォントで表示する設定
+     オプション > 表示 > フォント選択
+     「グリフが無い文字を代替フォントで表示」
+
+詳しくは ChangeLog.txt をご覧ください。
+
+--------------------------------------------------------------------------
+[English]
+
+Changes from Poderosa 4.8.1:
+
+ - Option to send ESC [ Z (Back Tab) by Shift+Tab key
+     Options > Operation > Keyboard
+
+ - Writing to the clipboard by OSC 52
+     Options > Terminal > Copy and Paste
+     (Reading the clipboard is not supported for security reasons.)
+
+ - Holding Shift key bypasses the mouse tracking,
+   so that the native text selection can be used (as xterm does).
+
+ - Option to draw characters missing in the selected font with
+   fallback fonts (Segoe UI Symbol, then Segoe UI Emoji)
+     Options > Display > Font
+
+All of the new options are off by default.
+See ChangeLog.txt for details.
+
+==========================================================================
+Original README of Poderosa
+==========================================================================
+
 Poderosa
 
 A terminal emulator for windows.

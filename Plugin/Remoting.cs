@@ -91,7 +91,8 @@ namespace Poderosa.Plugin.Remoting {
         /// <param name="processId">process ID</param>
         /// <returns>base address</returns>
         internal static string GetBaseAddress(int processId) {
-            return "net.pipe://localhost/poderosa." + VersionInfo.PODEROSA_VERSION + "/" + processId.ToString(CultureInfo.InvariantCulture);
+            // DISPLAY_VERSION is used so that this fork doesn't communicate with the original Poderosa running at the same time.
+            return "net.pipe://localhost/poderosa." + VersionInfo.DISPLAY_VERSION + "/" + processId.ToString(CultureInfo.InvariantCulture);
         }
     }
 
