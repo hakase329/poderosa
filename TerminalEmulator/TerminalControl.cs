@@ -257,6 +257,15 @@ namespace Poderosa.Terminal {
             return new TerminalDocumentScope(_documentCache, _documentLock);
         }
 
+        protected override bool IsScreenUpdateSuspended() {
+            ITerminalControlHost session = _session;
+            if (session == null) {
+                return false;
+            }
+            AbstractTerminal terminal = session.Terminal;
+            return terminal != null && terminal.IsScreenUpdateSuspended();
+        }
+
         protected override void OnUpdatingTimer() {
             if (_resetViewTop) {
                 _resetViewTop = false;

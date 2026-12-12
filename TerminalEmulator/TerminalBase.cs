@@ -403,6 +403,16 @@ namespace Poderosa.Terminal {
             return false;
         }
 
+        /// <summary>
+        /// Returns whether updating of the screen should be suspended.
+        /// </summary>
+        /// <remarks>
+        /// This method may be called from the non-UI thread.
+        /// </remarks>
+        public virtual bool IsScreenUpdateSuspended() {
+            return false;
+        }
+
         #region IByteAsyncInputStream
         public void OnReception(ByteDataFragment data) {
             try {

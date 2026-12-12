@@ -44,6 +44,10 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      オプション > 表示 > フォント選択
      「グリフが無い文字を代替フォントで表示」
 
+ - 画面の同期更新 (DEC プライベートモード 2026) に対応
+     ESC [ ? 2026 h から ESC [ ? 2026 l までの間は画面の再描画を保留し、
+     まとめて描画します (200ms を過ぎたら強制的に描画します)
+
  - 押し間違いを防ぐため、次のコマンドのショートカットキーの初期値を「なし」に変更
      閉じる (本家: Alt+W)、上下に分割 (本家: Alt+H)、左右に分割 (本家: Alt+J)
      必要な場合は オプション > コマンド > ウィンドウ で設定できます。
@@ -71,6 +75,9 @@ Changes from Poderosa 4.8.1:
  - Option to draw characters missing in the selected font with
    fallback fonts (Segoe UI Symbol, then Segoe UI Emoji)
      Options > Display > Font
+
+ - Synchronized output (DEC private mode 2026)
+     Redrawing is suspended while the mode is set (up to 200 ms).
 
  - No default shortcut key is assigned to "Close" (original: Alt+W),
    "Make a horizontal split" (original: Alt+H) and

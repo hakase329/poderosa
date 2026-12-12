@@ -3,6 +3,11 @@
     * Added: Option to send ESC + CR by Shift+Enter key.
       (Options > Operation > Keyboard, off by default)
 
+    * Added: Support for the synchronized output (DEC private mode 2026).
+      While the mode is set, redrawing of the screen is suspended.
+      Redrawing is forced if the mode is not reset within 200 ms.
+      DECRQM for the mode is also supported.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.

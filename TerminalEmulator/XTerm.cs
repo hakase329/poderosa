@@ -238,6 +238,12 @@ namespace Poderosa.Terminal {
         private bool _bracketedPasteMode = false;
         private static readonly byte[] BRACKETED_PASTE_MODE_EMPTY_BYTES = new byte[0];
 
+        // Synchronized output (DEC private mode 2026)
+        // _synchronizedOutputStartTick must be set before _synchronizedOutput is set.
+        private volatile bool _synchronizedOutput = false;
+        private volatile int _synchronizedOutputStartTick = 0;
+        private const int SYNCHRONIZED_OUTPUT_TIMEOUT_MSEC = 200;
+
         private MouseTrackingState _mouseTrackingState = MouseTrackingState.Off;
         private MouseTrackingProtocol _mouseTrackingProtocol = MouseTrackingProtocol.Normal;
         private bool _focusReportingMode = false;
@@ -302,6 +308,7 @@ namespace Poderosa.Terminal {
             _wrapAroundMode = true;
             _reverseVideo = false;
             _bracketedPasteMode = false;
+            _synchronizedOutput = false;
             _mouseTrackingState = MouseTrackingState.Off;
             _mouseTrackingProtocol = MouseTrackingProtocol.Normal;
             _focusReportingMode = false;
@@ -2851,10 +2858,35 @@ namespace Poderosa.Terminal {
                 case 2004:    // Set/Reset bracketed paste mode
                     _bracketedPasteMode = set;
                     break;
+                case 2026:    // Synchronized output
+                    SetSynchronizedOutput(set);
+                    break;
                 case 8452:  // Sixel scrolling leaves cursor to right of graphic
                     _sixelScrollingCursorRight = set;
                     break;
             }
+        }
+
+        private void SetSynchronizedOutput(bool set) {
+            if (set) {
+                if (!_synchronizedOutput) {
+                    // the timeout is not extended by the repeated ESC [ ? 2026 h
+                    _synchronizedOutputStartTick = Environment.TickCount;
+                    _synchronizedOutput = true;
+                }
+            }
+            else {
+                _synchronizedOutput = false;
+            }
+        }
+
+        public override bool IsScreenUpdateSuspended() {
+            if (!_synchronizedOutput) {
+                return false;
+            }
+            // updating of the screen is forced if the mode was not reset within the timeout
+            int elapsed = unchecked(Environment.TickCount - _synchronizedOutputStartTick);
+            return elapsed >= 0 && elapsed < SYNCHRONIZED_OUTPUT_TIMEOUT_MSEC;
         }
 
         private void ResetLineRenderingType() {
@@ -2927,6 +2959,8 @@ namespace Poderosa.Terminal {
                     return _usePrivateColorRegisters;
                 case 2004:
                     return _bracketedPasteMode;
+                case 2026:
+                    return _synchronizedOutput;
                 case 8452:
                     return _sixelScrollingCursorRight;
                 default:
