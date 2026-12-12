@@ -3,7 +3,7 @@ Poderosa (Claude Code friendly fork)
 This is an UNOFFICIAL fork of Poderosa, based on Poderosa 4.8.1.
 It fixes some points that are needed to use Claude Code comfortably.
 
-  Fork version : 4.8.1-cc.1
+  Fork version : 4.8.1-cc.2
   Repository   : https://github.com/hakase329/poderosa
   Original     : https://github.com/poderosaproject/poderosa
 
@@ -17,7 +17,7 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
 追加した機能はすべてオプションで有効・無効を切り替えられ、
 初期状態では本家 4.8.1 と同じ動作になります
 （Shift を押しながらのマウス操作、ショートカットキーの初期値、
- OSC 8 のハイパーリンクと画面の同期更新への対応を除く）。
+ OSC 8 のハイパーリンクと画面の同期更新への対応、セキュリティの強化を除く）。
 
 この fork 版の不具合は、本家 Poderosa プロジェクトには報告しないでください。
 
@@ -58,6 +58,14 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      閉じる (本家: Alt+W)、上下に分割 (本家: Alt+H)、左右に分割 (本家: Alt+J)
      必要な場合は オプション > コマンド > ウィンドウ で設定できます。
 
+ - セキュリティの強化
+     - プログラムやマクロを実行するショートカットファイル (.gts) を開くときに確認する
+     - ショートカットファイルと SOCKS のパスワードを Windows の DPAPI で暗号化して保存する
+     - 貼り付けた文字から制御文字 (タブと改行以外) を取り除く
+     - 画面の読み取り (DECRQCRA) とタイトルの報告 (CSI 20t / 21t) を初期状態で無効にする
+     - SSH ホスト鍵の指紋を SHA256 で表示し、鍵が変わったときは強く警告する
+     - エスケープシーケンスなどによるメモリの使用量に上限を付ける
+
 詳しくは ChangeLog.txt をご覧ください。
 
 --------------------------------------------------------------------------
@@ -88,6 +96,14 @@ Changes from Poderosa 4.8.1:
 
  - Synchronized output (DEC private mode 2026)
      Redrawing is suspended while the mode is set (up to 200 ms).
+
+ - Security hardening
+     - Confirmation before a shortcut file (.gts) runs a program or a macro
+     - Passwords in shortcut files and the SOCKS password are protected by DPAPI
+     - Control characters (except TAB and line breaks) are removed from pasted text
+     - DECRQCRA and the window title report (CSI 20t / 21t) are disabled by default
+     - SHA256 fingerprint of the SSH host key, and a strong warning when it changed
+     - Limits of the memory usage by escape sequences
 
  - No default shortcut key is assigned to "Close" (original: Alt+W),
    "Make a horizontal split" (original: Alt+H) and
