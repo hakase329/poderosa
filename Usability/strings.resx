@@ -177,6 +177,9 @@
   <data name="Form.GFontDialog._checkForceBoldStyle">
     <value>&amp;Force bold fonts</value>
   </data>
+  <data name="Form.GFontDialog._checkFontFallback">
+    <value>Use fallback fonts for missing &amp;glyphs</value>
+  </data>
   <data name="Form.GFontDialog._labelNotice">
     <value>
     </value>

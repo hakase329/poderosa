@@ -98,6 +98,9 @@ namespace Poderosa {
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool GetTextMetrics(IntPtr hdc, out TEXTMETRICW lptm);
         [DllImport("gdi32.dll")]
+        public static extern uint GetFontData(IntPtr hdc, uint dwTable, uint dwOffset, [Out] byte[] lpvBuffer, uint cbData);
+        public const uint GDI_ERROR = 0xFFFFFFFF;
+        [DllImport("gdi32.dll")]
         public static extern IntPtr SelectObject(IntPtr hDC, IntPtr hObject);
         [DllImport("gdi32.dll")]
         public static extern int DeleteObject(IntPtr hObject);

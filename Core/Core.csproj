@@ -101,6 +101,7 @@
       <DependentUpon>ExtensionPointList.cs</DependentUpon>
     </Compile>
     <Compile Include="GenericsUtil.cs" />
+    <Compile Include="FontGlyphCoverage.cs" />
     <Compile Include="GLine.cs" />
     <Compile Include="ListenerList.cs" />
     <Compile Include="MacroEngineEx.cs" />

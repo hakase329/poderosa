@@ -314,7 +314,7 @@ namespace Poderosa.Forms {
             GFontDialog gd = new GFontDialog();
             Font nf = RuntimeUtil.CreateFont(_profile.FontName, _profile.FontSize);
             Font jf = RuntimeUtil.CreateFont(_profile.CJKFontName, _profile.FontSize);
-            gd.SetFont(_profile.UseClearType, _profile.EnableBoldStyle, _profile.ForceBoldStyle, nf, jf);
+            gd.SetFont(_profile.UseClearType, _profile.EnableBoldStyle, _profile.ForceBoldStyle, _profile.EnableFontFallback, nf, jf);
             if (gd.ShowDialog(this) == DialogResult.OK) {
                 Font f = gd.ASCIIFont;
                 _profile.FontName = f.Name;
@@ -322,6 +322,7 @@ namespace Poderosa.Forms {
                 _profile.FontSize = f.Size;
                 _profile.UseClearType = gd.UseClearType;
                 _profile.EnableBoldStyle = gd.EnableBoldStyle;
+                _profile.EnableFontFallback = gd.EnableFontFallback;
                 _fontSample.Font = f;
                 AdjustFontDescription(f.Name, gd.CJKFont.Name, f.Size);
             }

@@ -38,6 +38,7 @@ namespace Poderosa.Forms {
         private System.Windows.Forms.CheckBox _checkClearType;
         private System.Windows.Forms.CheckBox _checkBoldStyle;
         private System.Windows.Forms.CheckBox _checkForceBoldStyle;
+        private System.Windows.Forms.CheckBox _checkFontFallback;
         private System.Windows.Forms.Label _lCJKFont;
         private System.Windows.Forms.ListBox _cjkFontList;
         private ClearTypeAwareLabel _lASCIISample;
@@ -79,6 +80,16 @@ namespace Poderosa.Forms {
             get {
                 return _checkForceBoldStyle.Checked;
             }
+        }
+        public bool EnableFontFallback {
+            get {
+                return _checkFontFallback.Checked;
+            }
+        }
+
+        public void SetFont(bool cleartype, bool enable_bold, bool force_bold, bool font_fallback, Font ascii, Font cjk) {
+            _checkFontFallback.Checked = font_fallback;
+            SetFont(cleartype, enable_bold, force_bold, ascii, cjk);
         }
 
         public void SetFont(bool cleartype, bool enable_bold, bool force_bold, Font ascii, Font cjk) {
@@ -122,6 +133,7 @@ namespace Poderosa.Forms {
             this._checkClearType.Text = sr.GetString("Form.GFontDialog._checkClearType");
             this._checkBoldStyle.Text = sr.GetString("Form.GFontDialog._checkBoldStyle");
             this._checkForceBoldStyle.Text = sr.GetString("Form.GFontDialog._checkForceBoldStyle");
+            this._checkFontFallback.Text = sr.GetString("Form.GFontDialog._checkFontFallback");
             this._okButton.Text = sr.GetString("Common.OK");
             this._cancelButton.Text = sr.GetString("Common.Cancel");
             this._lASCIISample.Text = sr.GetString("Common.FontSample");
@@ -155,6 +167,7 @@ namespace Poderosa.Forms {
             this._checkClearType = new System.Windows.Forms.CheckBox();
             this._checkBoldStyle = new System.Windows.Forms.CheckBox();
             this._checkForceBoldStyle = new System.Windows.Forms.CheckBox();
+            this._checkFontFallback = new System.Windows.Forms.CheckBox();
             this._lCJKFont = new System.Windows.Forms.Label();
             this._cjkFontList = new System.Windows.Forms.ListBox();
             this._lASCIISample = new Poderosa.Forms.ClearTypeAwareLabel();
@@ -228,7 +241,15 @@ namespace Poderosa.Forms {
             this._checkForceBoldStyle.Size = new System.Drawing.Size(240, 15);
             this._checkForceBoldStyle.TabIndex = 4;
             this._checkForceBoldStyle.CheckedChanged += new System.EventHandler(this.UpdateFontSample);
-            // 
+            //
+            // _checkFontFallback
+            //
+            this._checkFontFallback.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this._checkFontFallback.Location = new System.Drawing.Point(24, 86);
+            this._checkFontFallback.Name = "_checkFontFallback";
+            this._checkFontFallback.Size = new System.Drawing.Size(240, 15);
+            this._checkFontFallback.TabIndex = 5;
+            //
             // _lCJKFont
             // 
             this._lCJKFont.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -282,7 +303,7 @@ namespace Poderosa.Forms {
             this._okButton.Location = new System.Drawing.Point(110, 264);
             this._okButton.Name = "_okButton";
             this._okButton.Size = new System.Drawing.Size(75, 23);
-            this._okButton.TabIndex = 6;
+            this._okButton.TabIndex = 7;
             this._okButton.Click += new System.EventHandler(this.OnOK);
             // 
             // _cancelButton
@@ -293,7 +314,7 @@ namespace Poderosa.Forms {
             this._cancelButton.Location = new System.Drawing.Point(196, 264);
             this._cancelButton.Name = "_cancelButton";
             this._cancelButton.Size = new System.Drawing.Size(75, 23);
-            this._cancelButton.TabIndex = 7;
+            this._cancelButton.TabIndex = 8;
             this._cancelButton.Click += new System.EventHandler(this.OnCancel);
             // 
             // _tableLayout
@@ -310,14 +331,14 @@ namespace Poderosa.Forms {
             this._tableLayout.Controls.Add(this._lCJKFont, 1, 0);
             this._tableLayout.Controls.Add(this._cjkFontList, 1, 1);
             this._tableLayout.Controls.Add(this._lCJKSample, 1, 2);
-            this._tableLayout.Location = new System.Drawing.Point(8, 88);
+            this._tableLayout.Location = new System.Drawing.Point(8, 106);
             this._tableLayout.Name = "_tableLayout";
             this._tableLayout.RowCount = 3;
             this._tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 25F));
             this._tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this._tableLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
-            this._tableLayout.Size = new System.Drawing.Size(266, 168);
-            this._tableLayout.TabIndex = 5;
+            this._tableLayout.Size = new System.Drawing.Size(266, 150);
+            this._tableLayout.TabIndex = 6;
             // 
             // GFontDialog
             // 
@@ -330,6 +351,7 @@ namespace Poderosa.Forms {
             this.Controls.Add(this._checkClearType);
             this.Controls.Add(this._checkBoldStyle);
             this.Controls.Add(this._checkForceBoldStyle);
+            this.Controls.Add(this._checkFontFallback);
             this.Controls.Add(this._fontSizeList);
             this.Controls.Add(this._lFontSize);
             this.Controls.Add(this._tableLayout);

@@ -31,6 +31,7 @@ namespace Poderosa.Forms {
         private bool _useClearType;
         private bool _enableBoldStyle;
         private bool _forceBoldStyle;
+        private bool _enableFontFallback;
         private Font _font;
         private Font _cjkFont;
 
@@ -411,6 +412,7 @@ namespace Poderosa.Forms {
             _font = options.Font;
             _cjkFont = options.CJKFont;
             _forceBoldStyle = options.ForceBoldStyle;
+            _enableFontFallback = options.EnableFontFallback;
             _lineSpacingBox.Text = options.LineSpacing.ToString();
         }
         public bool Commit(ITerminalEmulatorOptions options) {
@@ -441,6 +443,7 @@ namespace Poderosa.Forms {
                 options.UseClearType = _useClearType;
                 options.EnableBoldStyle = _enableBoldStyle;
                 options.ForceBoldStyle = this._forceBoldStyle;
+                options.EnableFontFallback = this._enableFontFallback;
                 options.LineSpacing = int.Parse(this._lineSpacingBox.Text);
                 options.Font = _font;
                 options.CJKFont = _cjkFont;
@@ -474,7 +477,7 @@ namespace Poderosa.Forms {
         }
         private void OnFontSelect(object sender, EventArgs args) {
             GFontDialog gd = new GFontDialog();
-            gd.SetFont(_useClearType, _enableBoldStyle, _forceBoldStyle, _font, _cjkFont);
+            gd.SetFont(_useClearType, _enableBoldStyle, _forceBoldStyle, _enableFontFallback, _font, _cjkFont);
             DialogResult r = gd.ShowDialog(FindForm());
             if (r == DialogResult.OK) {
                 Font f = gd.ASCIIFont;
@@ -483,6 +486,7 @@ namespace Poderosa.Forms {
                 _useClearType = gd.UseClearType;
                 _enableBoldStyle = gd.EnableBoldStyle;
                 _forceBoldStyle = gd.ForceBoldStyle;
+                _enableFontFallback = gd.EnableFontFallback;
                 _fontSample.Font = f;
                 AdjustFontDescription(f, gd.CJKFont);
             }
