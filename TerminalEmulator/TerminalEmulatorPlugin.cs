@@ -272,6 +272,11 @@ namespace Poderosa.Terminal {
                     bld.Append(", ");
                 bld.Append("Back=0x7F");
             }
+            if (opt.SendBackTabByShiftTab) {
+                if (bld.Length > 0)
+                    bld.Append(", ");
+                bld.Append("Shift+Tab=0x1B[Z");
+            }
 
             KeyboardStyle ks = opt.Zone0x1F;
             if (ks != KeyboardStyle.None) {
