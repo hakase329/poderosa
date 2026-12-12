@@ -16,7 +16,7 @@ Poderosa 4.8.1 をもとにした非公式の fork 版です。
 Claude Code を快適に使うために、足りなかった機能を追加しています。
 追加した機能はすべてオプションで有効・無効を切り替えられ、
 初期状態では本家 4.8.1 と同じ動作になります
-（Shift を押しながらのマウス操作を除く）。
+（Shift を押しながらのマウス操作と、ショートカットキーの初期値を除く）。
 
 この fork 版の不具合は、本家 Poderosa プロジェクトには報告しないでください。
 
@@ -39,6 +39,10 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      オプション > 表示 > フォント選択
      「グリフが無い文字を代替フォントで表示」
 
+ - 押し間違いを防ぐため、次のコマンドのショートカットキーの初期値を「なし」に変更
+     閉じる (本家: Alt+W)、上下に分割 (本家: Alt+H)、左右に分割 (本家: Alt+J)
+     必要な場合は オプション > コマンド > ウィンドウ で設定できます。
+
 詳しくは ChangeLog.txt をご覧ください。
 
 --------------------------------------------------------------------------
@@ -59,6 +63,11 @@ Changes from Poderosa 4.8.1:
  - Option to draw characters missing in the selected font with
    fallback fonts (Segoe UI Symbol, then Segoe UI Emoji)
      Options > Display > Font
+
+ - No default shortcut key is assigned to "Close" (original: Alt+W),
+   "Make a horizontal split" (original: Alt+H) and
+   "Make a vertical split" (original: Alt+J) to avoid executing them
+   by mistake. They can be assigned in Options > Command > Window.
 
 All of the new options are off by default.
 See ChangeLog.txt for details.

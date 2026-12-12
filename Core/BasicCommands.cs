@@ -152,15 +152,17 @@ namespace Poderosa.Commands {
             cm.Register(new BasicCommand("org.poderosa.core.edit.paste",
                 "Command.Paste", _edit, Alt(Keys.V), new ExecuteDelegate(CmdPaste), new CanExecuteDelegate(CanPaste)));
 
+            // Note: In this fork, no default shortcut key is assigned to "Close", "Split Horizontal" and "Split Vertical"
+            //       to avoid executing them by mistake. (original: Alt+W, Alt+H, Alt+J)
             cm.Register(new BasicCommand("org.poderosa.core.session.closedocument",
-                "Command.CloseDocument", _window, Alt(Keys.W), new ExecuteDelegate(CmdCloseCurrentDocument), DoesExistCurrentDocument));
+                "Command.CloseDocument", _window, Keys.None, new ExecuteDelegate(CmdCloseCurrentDocument), DoesExistCurrentDocument));
             cm.Register(_closeAll = new BasicCommand("org.poderosa.core.window.closeall",
                 "Command.CloseAll", _window, Keys.None, new ExecuteDelegate(CmdCloseAll), DoesExistAnyDocument));
 
             cm.Register(new BasicCommand("org.poderosa.core.window.splithorizontal",
-                "Command.SplitHorizontal", _window, Alt(Keys.H), new ExecuteDelegate(CmdSplitHorizontal), new CanExecuteDelegate(CanSplit)));
+                "Command.SplitHorizontal", _window, Keys.None, new ExecuteDelegate(CmdSplitHorizontal), new CanExecuteDelegate(CanSplit)));
             cm.Register(new BasicCommand("org.poderosa.core.window.splitvertical",
-                "Command.SplitVertical", _window, Alt(Keys.J), new ExecuteDelegate(CmdSplitVertical), new CanExecuteDelegate(CanSplit)));
+                "Command.SplitVertical", _window, Keys.None, new ExecuteDelegate(CmdSplitVertical), new CanExecuteDelegate(CanSplit)));
             cm.Register(new BasicCommand("org.poderosa.core.window.splitunify",
                 "Command.SplitUnify", _window, Alt(Keys.U), new ExecuteDelegate(CmdSplitUnify), new CanExecuteDelegate(CanSplitUnify)));
             cm.Register(new BasicCommand("org.poderosa.core.window.unifyall",

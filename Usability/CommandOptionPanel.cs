@@ -275,7 +275,8 @@ namespace Poderosa.Forms {
             Debug.Assert(cmd != null);
             Keys key = _hotKey.Key;
 
-            IGeneralCommand existing = _keybinds.FindCommand(key);
+            // Keys.None (no shortcut key) is never assigned to another command
+            IGeneralCommand existing = (key != Keys.None) ? _keybinds.FindCommand(key) : null;
             if (existing != null && existing != cmd) { //別コマンドへの割当があったら
                 if (GUtil.AskUserYesNo(this, String.Format(sr.GetString("Message.OptionDialog.AskOverwriteCommand"), existing.Description)) == DialogResult.No)
                     return;
