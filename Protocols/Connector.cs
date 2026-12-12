@@ -58,7 +58,7 @@ namespace Poderosa.Protocols {
             // con.EventTracer = new SSHDebugTracer();
 #endif
             con.Protocol = _destination.Method;
-            con.CheckMACError = PEnv.Options.SSHCheckMAC;
+            con.CheckMACError = true;   // "sshCheckMAC" preference is ignored. disabling MAC check allows tampering of the data.
             con.UserName = _destination.Account;
             con.Password = _destination.PasswordOrPassphrase;
             con.AuthenticationType = _destination.AuthenticationType;

@@ -78,6 +78,9 @@ namespace Poderosa.Protocols {
             get;
             set;
         }
+        /// <summary>
+        /// Obsolete. This value is ignored and MAC is always checked.
+        /// </summary>
         bool SSHCheckMAC {
             get;
             set;
@@ -154,7 +157,8 @@ namespace Poderosa.Protocols {
         private IStringPreferenceItem _socksServer;
         private IIntPreferenceItem _socksPort;
         private IStringPreferenceItem _socksAccount;
-        private IStringPreferenceItem _socksPassword;
+        private IStringPreferenceItem _socksPassword;          // old format (plain text)
+        private IStringPreferenceItem _socksPasswordProtected; // protected by DPAPI
         private IStringPreferenceItem _socksNANetworks;
 
         //PreferenceEditorのみ
@@ -187,6 +191,7 @@ namespace Poderosa.Protocols {
             _socksPort = builder.DefineIntValue(_folder, "socksPort", 1080, PreferenceValidatorUtil.PositiveIntegerValidator);
             _socksAccount = builder.DefineStringValue(_folder, "socksAccount", "", null);
             _socksPassword = builder.DefineStringValue(_folder, "socksPassword", "", null);
+            _socksPasswordProtected = builder.DefineStringValue(_folder, "socksPasswordProtected", "", null);
             _socksNANetworks = builder.DefineStringValue(_folder, "socksNANetworks", "", null);
 
             //PreferenceEditorのみ
@@ -215,6 +220,7 @@ namespace Poderosa.Protocols {
             _socksPort = ConvertItem(src._socksPort);
             _socksAccount = ConvertItem(src._socksAccount);
             _socksPassword = ConvertItem(src._socksPassword);
+            _socksPasswordProtected = ConvertItem(src._socksPasswordProtected);
             _socksNANetworks = ConvertItem(src._socksNANetworks);
 
             _socketBufferSize = ConvertItem(src._socketBufferSize);
@@ -308,10 +314,16 @@ namespace Poderosa.Protocols {
         }
         public string SocksPassword {
             get {
-                return _socksPassword.Value;
+                string protectedPassword = _socksPasswordProtected.Value;
+                if (!String.IsNullOrEmpty(protectedPassword)) {
+                    return UserPasswordProtector.Unprotect(protectedPassword) ?? "";
+                }
+                return _socksPassword.Value;    // old format
             }
             set {
-                _socksPassword.Value = value;
+                // the password is saved with DPAPI instead of plain text.
+                _socksPasswordProtected.Value = String.IsNullOrEmpty(value) ? "" : (UserPasswordProtector.Protect(value) ?? "");
+                _socksPassword.Value = "";
             }
         }
         public string SocksNANetworks {

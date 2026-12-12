@@ -44,6 +44,15 @@
       - The host key is no longer accepted without verification when the
         "hostKeyCheckerVerifierTypeName" preference doesn't match.
 
+    * Security: MAC of SSH packets is always checked.
+      The "sshCheckMAC" preference (and the option of the PortForwarding
+      tool) is ignored, because disabling it allows tampering of the data.
+
+    * Security: The SOCKS password is saved with DPAPI of Windows instead of
+      plain text. (Poderosa and the PortForwarding tool)
+      The plain text password saved by older versions can still be read,
+      and it is replaced when the option is saved.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.
