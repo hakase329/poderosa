@@ -447,6 +447,30 @@ $Id: stringresource.xml,v 1.7 2012/03/14 16:33:38 kzmi Exp $
 </record>
 
 <!-- ShortcutFile -->
+<record name="Message.ShortcutFile.ConfirmExecution">
+  <ja>このショートカットファイルを開くと、次のプログラムやマクロがこのPCで実行されます。</ja>
+  <en>Opening this shortcut file will run the following program or macro on this computer.</en>
+</record>
+<record name="Message.ShortcutFile.File">
+  <ja>ファイル: {0}</ja>
+  <en>File: {0}</en>
+</record>
+<record name="Message.ShortcutFile.ConfirmExecutionQuestion">
+  <ja>信頼できるファイルの場合だけ「はい」を選んでください。続けますか？</ja>
+  <en>Choose "Yes" only if you trust this file. Do you want to continue?</en>
+</record>
+<record name="Message.ShortcutFile.Program">
+  <ja>プログラム: {0}</ja>
+  <en>Program: {0}</en>
+</record>
+<record name="Message.ShortcutFile.Cygwin">
+  <ja>Cygwinのシェル: {0} (フォルダ: {1})</ja>
+  <en>Cygwin shell: {0} (directory: {1})</en>
+</record>
+<record name="Message.ShortcutFile.Macro">
+  <ja>自動実行マクロ: {0}</ja>
+  <en>Auto-exec macro: {0}</en>
+</record>
 <record name="Caption.OpenShortcutFile">
   <ja>接続へのショートカットを開く</ja>
   <en>Open shortcut to connection</en>

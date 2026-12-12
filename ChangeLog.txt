@@ -13,6 +13,12 @@
       while the mouse pointer is on it. Ctrl+click opens the link.
       Only "http" and "https" links are opened.
 
+    * Security: When a shortcut file (.gts) that runs a program or a macro
+      on the local computer is opened, a confirmation dialog shows what
+      will be run. (Pipe with an executable, Cygwin, and auto-exec macro)
+      Shortcut files that only connect to SSH or Telnet hosts are opened
+      without the confirmation as before.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.

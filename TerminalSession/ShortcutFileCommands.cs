@@ -129,6 +129,51 @@ namespace Poderosa.Sessions {
 
         }
 
+        /// <summary>
+        /// Asks the user whether a program or a macro specified in the shortcut file can be run.
+        /// </summary>
+        /// <returns>true if nothing will be run, or the user allowed it.</returns>
+        private static bool ConfirmLocalExecution(IPoderosaMainWindow window, string filename, ITerminalParameter param) {
+            StringResource sr = TEnv.Strings;
+            List<string> items = new List<string>();
+
+            ILocalProgramParameter program = (param as ILocalProgramParameter) ?? (param.GetAdapter(typeof(ILocalProgramParameter)) as ILocalProgramParameter);
+            if (program != null) {
+                string commandLine = program.GetLocalProgramCommandLine();
+                if (!String.IsNullOrEmpty(commandLine)) {
+                    items.Add(String.Format(sr.GetString("Message.ShortcutFile.Program"), commandLine));
+                }
+            }
+
+            ICygwinParameter cygwin = (ICygwinParameter)param.GetAdapter(typeof(ICygwinParameter));
+            if (cygwin != null) {
+                items.Add(String.Format(sr.GetString("Message.ShortcutFile.Cygwin"), cygwin.ShellName, cygwin.CygwinDir));
+            }
+
+            IAutoExecMacroParameter macro = (IAutoExecMacroParameter)param.GetAdapter(typeof(IAutoExecMacroParameter));
+            if (macro != null && !String.IsNullOrEmpty(macro.AutoExecMacroPath)) {
+                items.Add(String.Format(sr.GetString("Message.ShortcutFile.Macro"), macro.AutoExecMacroPath));
+            }
+
+            if (items.Count == 0) {
+                return true;    // only connects to the remote host (SSH, Telnet) or the serial port
+            }
+
+            string message =
+                sr.GetString("Message.ShortcutFile.ConfirmExecution") + "\n\n"
+                + String.Format(sr.GetString("Message.ShortcutFile.File"), filename) + "\n\n"
+                + String.Join("\n", items.ToArray()) + "\n\n"
+                + sr.GetString("Message.ShortcutFile.ConfirmExecutionQuestion");
+            DialogResult result = MessageBox.Show(
+                                    window.AsForm(),
+                                    message,
+                                    sr.GetString("Caption.OpenShortcutFile"),
+                                    MessageBoxButtons.YesNo,
+                                    MessageBoxIcon.Warning,
+                                    MessageBoxDefaultButton.Button2);  // "No" is the default
+            return result == DialogResult.Yes;
+        }
+
         public static CommandResult OpenShortcutFile(ICommandTarget target, string filename) {
             IPoderosaMainWindow window = CommandTargetUtil.AsWindow(target);
             if (window == null)
@@ -149,6 +194,12 @@ namespace Poderosa.Sessions {
                 //変なファイルをドロップしたなどで例外は簡単に起こりうる
                 window.Warning(String.Format("Failed to read {0}\n{1}", filename, ex.Message));
                 return CommandResult.Failed;
+            }
+
+            // a shortcut file may run a program or a macro on the local computer.
+            // ask the user before running them, because the file may come from an untrusted source.
+            if (!ConfirmLocalExecution(window, filename, f.TerminalParameter)) {
+                return CommandResult.Cancelled;
             }
 
             try {

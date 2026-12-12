@@ -16,13 +16,24 @@ using System;
 
 using Poderosa.Protocols;
 using Poderosa.MacroEngine;
+using Poderosa.Sessions;
 
 namespace Poderosa.Pipe {
 
     /// <summary>
     /// Terminal Parameters
     /// </summary>
-    internal class PipeTerminalParameter : ITerminalParameter, IAutoExecMacroParameter {
+    internal class PipeTerminalParameter : ITerminalParameter, IAutoExecMacroParameter, ILocalProgramParameter {
+
+        /// <summary>
+        /// Implements <see cref="ILocalProgramParameter"/>
+        /// </summary>
+        public string GetLocalProgramCommandLine() {
+            if (String.IsNullOrEmpty(_exeFilePath)) {
+                return null;    // connects to existing named pipes
+            }
+            return String.IsNullOrEmpty(_commandLineOptions) ? _exeFilePath : _exeFilePath + " " + _commandLineOptions;
+        }
 
         /// <summary>
         /// Environment variable entry
