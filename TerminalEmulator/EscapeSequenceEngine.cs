@@ -320,9 +320,21 @@ namespace Poderosa.Terminal.EscapeSequence {
         /// </summary>
         internal class Context : IEscapeSequenceContext {
 
+            /// <summary>
+            /// Maximum length of a buffered escape sequence.
+            /// </summary>
+            /// <remarks>
+            /// Without the limit, the remote host can make this terminal use unlimited memory.
+            /// The limit is large enough for OSC 52 (about 6 MB of text in Base64).
+            /// If the sequence exceeds the limit, the sequence is ignored.
+            /// </remarks>
+            public const int MAX_SEQUENCE_LENGTH = 8 * 1024 * 1024;
+
             private readonly List<char> _buff = new List<char>(128);
             private int _paramStart = 0; // inclusive
             private int _paramEnd = 0; // exclusive
+            private char _lastChar = '\0';
+            private bool _overflow = false;
 
             private bool _ignoreMode = false;
 
@@ -347,8 +359,17 @@ namespace Poderosa.Terminal.EscapeSequence {
             /// Reset
             /// </summary>
             public void Reset() {
-                _buff.Clear();
+                if (_buff.Capacity > 4096) {
+                    // release the large buffer
+                    _buff.Clear();
+                    _buff.Capacity = 128;
+                }
+                else {
+                    _buff.Clear();
+                }
                 _paramStart = _paramEnd = 0;
+                _lastChar = '\0';
+                _overflow = false;
                 _ignoreMode = false;
             }
 
@@ -357,6 +378,15 @@ namespace Poderosa.Terminal.EscapeSequence {
             /// </summary>
             public void StartIgnoreMode() {
                 _ignoreMode = true;
+            }
+
+            /// <summary>
+            /// Whether the current sequence exceeded <see cref="MAX_SEQUENCE_LENGTH"/>
+            /// </summary>
+            public bool IsOverflow {
+                get {
+                    return _overflow;
+                }
             }
 
             /// <summary>
@@ -416,6 +446,11 @@ namespace Poderosa.Terminal.EscapeSequence {
             /// </summary>
             /// <param name="ch"></param>
             public void AppendChar(char ch) {
+                _lastChar = ch;
+                if (_buff.Count >= MAX_SEQUENCE_LENGTH) {
+                    _overflow = true;
+                    return;
+                }
                 _buff.Add(ch);
             }
 
@@ -424,6 +459,11 @@ namespace Poderosa.Terminal.EscapeSequence {
             /// </summary>
             /// <param name="ch"></param>
             public void AppendParamChar(char ch) {
+                _lastChar = ch;
+                if (_buff.Count >= MAX_SEQUENCE_LENGTH) {
+                    _overflow = true;
+                    return;
+                }
                 int index = _buff.Count;
                 _buff.Add(ch);
                 if (_paramStart == _paramEnd) {
@@ -471,7 +511,7 @@ namespace Poderosa.Terminal.EscapeSequence {
             /// </summary>
             /// <returns>a last character</returns>
             public char GetLastChar() {
-                return _buff[_buff.Count - 1];
+                return _lastChar;
             }
 
             /// <summary>
@@ -1492,6 +1532,12 @@ namespace Poderosa.Terminal.EscapeSequence {
         }
 
         private void CallAction(T instance, Context context, FinalState final) {
+            if (context.IsOverflow) {
+                // the sequence was too long. ignore it.
+                _incompleteHandler(context);
+                return;
+            }
+
             _completedHandler(context);
 
             _currentThreadContext.Value = context;
@@ -1825,8 +1871,13 @@ namespace Poderosa.Terminal.EscapeSequence {
         private readonly int _maxBufferLength;
         private bool _error = false;
 
+        /// <summary>
+        /// Default maximum length of the buffered data.
+        /// </summary>
+        public const int DEFAULT_MAX_BUFFER_LENGTH = 64 * 1024;
+
         public BufferedDCSProcessor(Action<string> callback)
-            : this(-1, callback) {
+            : this(DEFAULT_MAX_BUFFER_LENGTH, callback) {
         }
 
         public BufferedDCSProcessor(int maxBufferLength, Action<string> callback) {

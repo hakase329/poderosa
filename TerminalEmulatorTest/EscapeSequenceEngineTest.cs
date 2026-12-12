@@ -92,6 +92,35 @@ namespace Poderosa.Terminal.EscapeSequence {
             Assert.AreEqual('d', context.GetLastChar());
         }
 
+        [Test]
+        public void TestOverflow() {
+            EscapeSequenceEngineBase.Context context = new EscapeSequenceEngineBase.Context();
+            context.AppendChar('\u001b');
+            context.AppendChar(']');
+            for (int i = 0; i < EscapeSequenceEngineBase.Context.MAX_SEQUENCE_LENGTH; i++) {
+                context.AppendParamChar('x');
+            }
+            Assert.IsTrue(context.IsOverflow);
+            Assert.AreEqual(EscapeSequenceEngineBase.Context.MAX_SEQUENCE_LENGTH, context.GetSequence().Length);
+            Assert.AreEqual(EscapeSequenceEngineBase.Introducer.OSC, context.GetIntroducer());
+            context.AppendChar('\u0007');
+            Assert.AreEqual('\u0007', context.GetLastChar());
+
+            context.Reset();
+            Assert.IsFalse(context.IsOverflow);
+            context.AppendChar('a');
+            Assert.AreEqual(1, context.GetSequence().Length);
+        }
+
+        [Test]
+        public void TestNotOverflow() {
+            EscapeSequenceEngineBase.Context context = new EscapeSequenceEngineBase.Context();
+            for (int i = 0; i < EscapeSequenceEngineBase.Context.MAX_SEQUENCE_LENGTH; i++) {
+                context.AppendChar('x');
+            }
+            Assert.IsFalse(context.IsOverflow);
+        }
+
         public static object[] TestGetNumericParamsPatterns =
             new object[] {
                 new object[] {"", new int?[] { null }, new int?[][] { null }},
