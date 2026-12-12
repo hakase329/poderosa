@@ -3347,7 +3347,9 @@ namespace Poderosa.Terminal {
             RectArea rect;
             ushort sum = 0;
 
-            if (ReadRectAreaFromParameters(p, 2, vp, out rect)) {
+            // The checksum of a small area reveals the characters on the screen to the remote host.
+            // If it is not allowed, a fixed checksum is reported so that the application doesn't wait for the response.
+            if (GEnv.Options.AllowChecksumRectRequest && ReadRectAreaFromParameters(p, 2, vp, out rect)) {
                 Document.UpdateCurrentLine(_manipulator);
 
                 int bottomLineNumber = vp.ToLineNumber(rect.Bottom);
@@ -3492,7 +3494,9 @@ namespace Poderosa.Terminal {
                     }
                 case 20:
                 case 21: {
-                        string label = Document.SubCaption;
+                        // The title can be set by the remote host, and the report is sent back as an input.
+                        // If it is not allowed, an empty title is reported.
+                        string label = GEnv.Options.AllowWindowTitleReport ? Document.SubCaption : "";
                         string ascii_label = new String(label.Select(ch => (ch >= 0x20 && ch <= 0x7e) ? ch : '_').ToArray());
                         if (cmd == 20) {
                             // Report xterm window's icon label

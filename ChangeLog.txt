@@ -28,6 +28,14 @@
       the pasted text, as xterm does by default. This prevents the pasted
       text from terminating the bracketed paste mode by ESC [ 2 0 1 ~.
 
+    * Security: DECRQCRA (request checksum of rectangular area) and
+      CSI 20 t / CSI 21 t (report window title) are disabled by default.
+      DECRQCRA could be used to read the characters on the screen, and the
+      title report sends the text set by the remote host back as an input.
+      A fixed checksum and an empty title are reported instead.
+      They can be enabled by "allowChecksumRectRequest" and
+      "allowWindowTitleReport" in the preference editor.
+
 4.8.1-cc.1 (Claude Code friendly fork)
 --------------------------------------
     This is an unofficial fork based on Poderosa 4.8.1.
