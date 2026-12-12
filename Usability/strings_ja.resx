@@ -308,6 +308,9 @@
   <data name="Form.OptionDialog._sendBackTabByShiftTab">
     <value>Shift+TabキーでESC [ Zを送信(&amp;T)</value>
   </data>
+  <data name="Form.OptionDialog._sendEscCRByShiftEnter">
+    <value>Shift+EnterキーでESC + CRを送信(&amp;E)</value>
+  </data>
   <data name="Form.OptionDialog._zone0x1FLabel">
     <value>0x1C-1Fの送信方法(&amp;0)</value>
   </data>

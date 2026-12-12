@@ -26,6 +26,11 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      オプション > 操作 > キーボード
      「Shift+TabキーでESC [ Zを送信」
 
+ - Shift+Enter で ESC + CR を送信する設定
+     オプション > 操作 > キーボード
+     「Shift+EnterキーでESC + CRを送信」
+     (Enter キーだけを押したときの動作は変わりません)
+
  - OSC 52 による、クリップボードへの書き込み
      オプション > ターミナル > コピーとペースト
      「OSC 52によるクリップボードへの書き込みを許可」
@@ -51,6 +56,9 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
 Changes from Poderosa 4.8.1:
 
  - Option to send ESC [ Z (Back Tab) by Shift+Tab key
+     Options > Operation > Keyboard
+
+ - Option to send ESC + CR by Shift+Enter key
      Options > Operation > Keyboard
 
  - Writing to the clipboard by OSC 52

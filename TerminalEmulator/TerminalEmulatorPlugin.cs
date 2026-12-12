@@ -277,6 +277,11 @@ namespace Poderosa.Terminal {
                     bld.Append(", ");
                 bld.Append("Shift+Tab=0x1B[Z");
             }
+            if (opt.SendEscCRByShiftEnter) {
+                if (bld.Length > 0)
+                    bld.Append(", ");
+                bld.Append("Shift+Enter=0x1B0x0D");
+            }
 
             KeyboardStyle ks = opt.Zone0x1F;
             if (ks != KeyboardStyle.None) {

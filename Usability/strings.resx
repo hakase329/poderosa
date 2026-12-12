@@ -310,6 +310,9 @@
   <data name="Form.OptionDialog._sendBackTabByShiftTab">
     <value>Send ESC [ Z by Shift+&amp;Tab key</value>
   </data>
+  <data name="Form.OptionDialog._sendEscCRByShiftEnter">
+    <value>Send ESC + CR by Shift+&amp;Enter key</value>
+  </data>
   <data name="Form.OptionDialog._zone0x1FLabel">
     <value>Transmission of &amp;0x1C-0x1F</value>
   </data>

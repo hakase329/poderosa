@@ -115,6 +115,14 @@ namespace Poderosa.Terminal {
             get;
             set;
         }
+        /// <summary>
+        /// <ja>Shift+EnterキーでESC + CRを送信するかどうかのフラグです。</ja>
+        /// <en>Flag whether to transmit ESC + CR with Shift+Enter key.</en>
+        /// </summary>
+        bool SendEscCRByShiftEnter {
+            get;
+            set;
+        }
 
         KeyboardStyle Zone0x1F {
             get;
@@ -333,6 +341,7 @@ namespace Poderosa.Terminal {
         private IBoolPreferenceItem _send0x7FByDel;
         private IBoolPreferenceItem _send0x7FByBack;
         private IBoolPreferenceItem _sendBackTabByShiftTab;
+        private IBoolPreferenceItem _sendEscCRByShiftEnter;
         private EnumPreferenceItem<KeyboardStyle> _zone0x1F;
         private IStringPreferenceItem _customKeySettings;
         private IBoolPreferenceItem _allowsScrollInAppMode;
@@ -408,6 +417,7 @@ namespace Poderosa.Terminal {
             _send0x7FByDel = builder.DefineBoolValue(_folder, "send0x7FByDel", false, null);
             _send0x7FByBack = builder.DefineBoolValue(_folder, "send0x7FByBack", false, null);
             _sendBackTabByShiftTab = builder.DefineBoolValue(_folder, "sendBackTabByShiftTab", false, null);
+            _sendEscCRByShiftEnter = builder.DefineBoolValue(_folder, "sendEscCRByShiftEnter", false, null);
             _zone0x1F = new EnumPreferenceItem<KeyboardStyle>(builder.DefineStringValue(_folder, "zone0x1F", "None", null), KeyboardStyle.None);
             _customKeySettings = builder.DefineStringValue(_folder, "customKeySettings", "", null);
             _allowsScrollInAppMode = builder.DefineBoolValue(_folder, "allowsScrollInAppMode", false, null);
@@ -471,6 +481,7 @@ namespace Poderosa.Terminal {
             _send0x7FByDel = ConvertItem(src._send0x7FByDel);
             _send0x7FByBack = ConvertItem(src._send0x7FByBack);
             _sendBackTabByShiftTab = ConvertItem(src._sendBackTabByShiftTab);
+            _sendEscCRByShiftEnter = ConvertItem(src._sendEscCRByShiftEnter);
             _zone0x1F = ConvertItem<KeyboardStyle>(src._zone0x1F);
             _customKeySettings = ConvertItem(src._customKeySettings);
             _allowsScrollInAppMode = ConvertItem(src._allowsScrollInAppMode);
@@ -578,6 +589,14 @@ namespace Poderosa.Terminal {
             }
             set {
                 _sendBackTabByShiftTab.Value = value;
+            }
+        }
+        public bool SendEscCRByShiftEnter {
+            get {
+                return _sendEscCRByShiftEnter.Value;
+            }
+            set {
+                _sendEscCRByShiftEnter.Value = value;
             }
         }
 
