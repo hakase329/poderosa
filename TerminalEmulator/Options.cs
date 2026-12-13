@@ -271,6 +271,24 @@ namespace Poderosa.Terminal {
         }
 
         /// <summary>
+        /// <ja>改行文字を含む貼り付けで、貼り付ける内容を確認する画面を表示するかどうか (<see cref="AlertOnPasteNewLineChar"/> が true の場合のみ)</ja>
+        /// <en>Setting whether the text to paste is shown for confirmation when it contains a new-line character (only if <see cref="AlertOnPasteNewLineChar"/> is true)</en>
+        /// </summary>
+        bool PreviewOnPasteNewLineChar {
+            get;
+            set;
+        }
+
+        /// <summary>
+        /// <ja>改行文字を含む貼り付けの確認方法 (<see cref="AlertOnPasteNewLineChar"/> と <see cref="PreviewOnPasteNewLineChar"/> の組み合わせ)</ja>
+        /// <en>Confirmation for pasting a text that contains a new-line character (combination of <see cref="AlertOnPasteNewLineChar"/> and <see cref="PreviewOnPasteNewLineChar"/>)</en>
+        /// </summary>
+        PasteNewLineCharConfirmation PasteNewLineCharConfirmation {
+            get;
+            set;
+        }
+
+        /// <summary>
         /// <ja>OSC 52 シーケンスによるクリップボードへの書き込みを許可するかどうか</ja>
         /// <en>Setting whether writing to the clipboard by OSC 52 sequence is allowed</en>
         /// </summary>
@@ -379,6 +397,7 @@ namespace Poderosa.Terminal {
 
         // Copy and Paste
         private IBoolPreferenceItem _alertOnPasteNewLineChar;
+        private IBoolPreferenceItem _previewOnPasteNewLineChar;
         private IBoolPreferenceItem _allowOSC52ClipboardWrite;
         private IBoolPreferenceItem _allowChecksumRectRequest;
         private IBoolPreferenceItem _allowWindowTitleReport;
@@ -457,6 +476,7 @@ namespace Poderosa.Terminal {
 
             // Copy and Paste
             _alertOnPasteNewLineChar = builder.DefineBoolValue(_folder, "alertOnPasteNewLineChar", true, null);
+            _previewOnPasteNewLineChar = builder.DefineBoolValue(_folder, "previewOnPasteNewLineChar", false, null);
             _allowOSC52ClipboardWrite = builder.DefineBoolValue(_folder, "allowOSC52ClipboardWrite", false, null);
             _allowChecksumRectRequest = builder.DefineBoolValue(_folder, "allowChecksumRectRequest", false, null);
             _allowWindowTitleReport = builder.DefineBoolValue(_folder, "allowWindowTitleReport", false, null);
@@ -523,6 +543,7 @@ namespace Poderosa.Terminal {
 
             // Copy and Paste
             _alertOnPasteNewLineChar = ConvertItem(src._alertOnPasteNewLineChar);
+            _previewOnPasteNewLineChar = ConvertItem(src._previewOnPasteNewLineChar);
             _allowOSC52ClipboardWrite = ConvertItem(src._allowOSC52ClipboardWrite);
             _allowChecksumRectRequest = ConvertItem(src._allowChecksumRectRequest);
             _allowWindowTitleReport = ConvertItem(src._allowWindowTitleReport);
@@ -903,6 +924,28 @@ namespace Poderosa.Terminal {
             }
         }
 
+        public bool PreviewOnPasteNewLineChar {
+            get {
+                return _previewOnPasteNewLineChar.Value;
+            }
+            set {
+                _previewOnPasteNewLineChar.Value = value;
+            }
+        }
+
+        public PasteNewLineCharConfirmation PasteNewLineCharConfirmation {
+            get {
+                if (!_alertOnPasteNewLineChar.Value) {
+                    return PasteNewLineCharConfirmation.None;
+                }
+                return _previewOnPasteNewLineChar.Value ? PasteNewLineCharConfirmation.Preview : PasteNewLineCharConfirmation.Warning;
+            }
+            set {
+                _alertOnPasteNewLineChar.Value = (value != PasteNewLineCharConfirmation.None);
+                _previewOnPasteNewLineChar.Value = (value == PasteNewLineCharConfirmation.Preview);
+            }
+        }
+
         public bool AllowOSC52ClipboardWrite {
             get {
                 return _allowOSC52ClipboardWrite.Value;
@@ -1208,6 +1251,19 @@ namespace Poderosa.Terminal {
         StatusBar,
         [EnumValue(Description = "Enum.WarningOption.MessageBox")]
         MessageBox
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <exclude/>
+    public enum PasteNewLineCharConfirmation {
+        [EnumValue(Description = "Enum.PasteNewLineCharConfirmation.None")]
+        None,
+        [EnumValue(Description = "Enum.PasteNewLineCharConfirmation.Warning")]
+        Warning,
+        [EnumValue(Description = "Enum.PasteNewLineCharConfirmation.Preview")]
+        Preview
     }
 
     /// <summary>

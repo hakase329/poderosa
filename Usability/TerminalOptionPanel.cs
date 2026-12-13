@@ -53,7 +53,8 @@ namespace Poderosa.Forms {
         private CheckBox _enableComplementForNewConnections;
         private CheckBox _commandPopupAlwaysOnTop;
         private GroupBox _copyAndPasteGroup;
-        private CheckBox _alertOnPasteNewLineCharCheck;
+        private Label _pasteNewLineCharConfirmationLabel;
+        private ComboBox _pasteNewLineCharConfirmationBox;
         private CheckBox _allowOSC52ClipboardWriteCheck;
         private CheckBox _commandPopupInTaskBar;
 
@@ -88,7 +89,8 @@ namespace Poderosa.Forms {
             this._commandPopupAlwaysOnTop = new System.Windows.Forms.CheckBox();
             this._commandPopupInTaskBar = new System.Windows.Forms.CheckBox();
             this._copyAndPasteGroup = new System.Windows.Forms.GroupBox();
-            this._alertOnPasteNewLineCharCheck = new System.Windows.Forms.CheckBox();
+            this._pasteNewLineCharConfirmationLabel = new System.Windows.Forms.Label();
+            this._pasteNewLineCharConfirmationBox = new System.Windows.Forms.ComboBox();
             this._allowOSC52ClipboardWriteCheck = new System.Windows.Forms.CheckBox();
             this._defaultLogGroup.SuspendLayout();
             this._shellSupportGroup.SuspendLayout();
@@ -312,7 +314,8 @@ namespace Poderosa.Forms {
             // 
             // _copyAndPasteGroup
             // 
-            this._copyAndPasteGroup.Controls.Add(this._alertOnPasteNewLineCharCheck);
+            this._copyAndPasteGroup.Controls.Add(this._pasteNewLineCharConfirmationLabel);
+            this._copyAndPasteGroup.Controls.Add(this._pasteNewLineCharConfirmationBox);
             this._copyAndPasteGroup.Controls.Add(this._allowOSC52ClipboardWriteCheck);
             this._copyAndPasteGroup.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this._copyAndPasteGroup.Location = new System.Drawing.Point(16, 374);
@@ -321,14 +324,21 @@ namespace Poderosa.Forms {
             this._copyAndPasteGroup.TabIndex = 18;
             this._copyAndPasteGroup.TabStop = false;
             // 
-            // _alertOnPasteNewLineCharCheck
+            // _pasteNewLineCharConfirmationLabel
             // 
-            this._alertOnPasteNewLineCharCheck.FlatStyle = System.Windows.Forms.FlatStyle.System;
-            this._alertOnPasteNewLineCharCheck.Location = new System.Drawing.Point(8, 12);
-            this._alertOnPasteNewLineCharCheck.Name = "_alertOnPasteNewLineCharCheck";
-            this._alertOnPasteNewLineCharCheck.Size = new System.Drawing.Size(375, 24);
-            this._alertOnPasteNewLineCharCheck.TabIndex = 0;
-            this._alertOnPasteNewLineCharCheck.UseVisualStyleBackColor = true;
+            this._pasteNewLineCharConfirmationLabel.Location = new System.Drawing.Point(8, 12);
+            this._pasteNewLineCharConfirmationLabel.Name = "_pasteNewLineCharConfirmationLabel";
+            this._pasteNewLineCharConfirmationLabel.Size = new System.Drawing.Size(208, 22);
+            this._pasteNewLineCharConfirmationLabel.TabIndex = 0;
+            this._pasteNewLineCharConfirmationLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // _pasteNewLineCharConfirmationBox
+            // 
+            this._pasteNewLineCharConfirmationBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this._pasteNewLineCharConfirmationBox.Location = new System.Drawing.Point(216, 13);
+            this._pasteNewLineCharConfirmationBox.Name = "_pasteNewLineCharConfirmationBox";
+            this._pasteNewLineCharConfirmationBox.Size = new System.Drawing.Size(168, 20);
+            this._pasteNewLineCharConfirmationBox.TabIndex = 1;
             //
             // _allowOSC52ClipboardWriteCheck
             //
@@ -336,7 +346,7 @@ namespace Poderosa.Forms {
             this._allowOSC52ClipboardWriteCheck.Location = new System.Drawing.Point(8, 34);
             this._allowOSC52ClipboardWriteCheck.Name = "_allowOSC52ClipboardWriteCheck";
             this._allowOSC52ClipboardWriteCheck.Size = new System.Drawing.Size(375, 24);
-            this._allowOSC52ClipboardWriteCheck.TabIndex = 1;
+            this._allowOSC52ClipboardWriteCheck.TabIndex = 2;
             this._allowOSC52ClipboardWriteCheck.UseVisualStyleBackColor = true;
             // 
             // TerminalOptionPanel
@@ -388,12 +398,13 @@ namespace Poderosa.Forms {
             this._enableComplementForNewConnections.Text = sr.GetString("Form.OptionDialog._enableComplementForNewConnections");
             this._commandPopupAlwaysOnTop.Text = sr.GetString("Form.OptionDialog._commandPopupAlwaysOnTop");
             this._commandPopupInTaskBar.Text = sr.GetString("Form.OptionDialog._commandPopupInTaskBar");
-            this._alertOnPasteNewLineCharCheck.Text = sr.GetString("Form.OptionDialog._alertOnPasteNewLineCharCheck");
+            this._pasteNewLineCharConfirmationLabel.Text = sr.GetString("Form.OptionDialog._pasteNewLineCharConfirmationLabel");
             this._allowOSC52ClipboardWriteCheck.Text = sr.GetString("Form.OptionDialog._allowOSC52ClipboardWriteCheck");
 
             _charDecodeErrorBehaviorBox.Items.AddRange(EnumListItem<WarningOption>.GetListItems());
             _disconnectNotification.Items.AddRange(EnumListItem<WarningOption>.GetListItems());
             _defaultLogTypeBox.Items.AddRange(EnumListItem<LogType>.GetListItemsExcept(LogType.None));
+            _pasteNewLineCharConfirmationBox.Items.AddRange(EnumListItem<PasteNewLineCharConfirmation>.GetListItems());
         }
         public void InitUI(ITerminalEmulatorOptions options) {
             _bufferSize.Text = options.TerminalBufferSize.ToString();
@@ -412,7 +423,7 @@ namespace Poderosa.Forms {
             _enableComplementForNewConnections.Checked = options.EnableComplementForNewConnections;
             _commandPopupAlwaysOnTop.Checked = options.CommandPopupAlwaysOnTop;
             _commandPopupInTaskBar.Checked = options.CommandPopupInTaskBar;
-            _alertOnPasteNewLineCharCheck.Checked = options.AlertOnPasteNewLineChar;
+            _pasteNewLineCharConfirmationBox.SelectedItem = options.PasteNewLineCharConfirmation;  // select EnumListItem<T> by T
             _allowOSC52ClipboardWriteCheck.Checked = options.AllowOSC52ClipboardWrite;
         }
         public bool Commit(ITerminalEmulatorOptions options) {
@@ -471,7 +482,7 @@ namespace Poderosa.Forms {
                 options.EnableComplementForNewConnections = _enableComplementForNewConnections.Checked;
                 options.CommandPopupAlwaysOnTop = _commandPopupAlwaysOnTop.Checked;
                 options.CommandPopupInTaskBar = _commandPopupInTaskBar.Checked;
-                options.AlertOnPasteNewLineChar = _alertOnPasteNewLineCharCheck.Checked;
+                options.PasteNewLineCharConfirmation = ((EnumListItem<PasteNewLineCharConfirmation>)_pasteNewLineCharConfirmationBox.SelectedItem).Value;
                 options.AllowOSC52ClipboardWrite = _allowOSC52ClipboardWriteCheck.Checked;
 
                 successful = true;

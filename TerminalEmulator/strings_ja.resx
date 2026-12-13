@@ -376,4 +376,13 @@
   <data name="Form.WarningWithDisableOption._disableCheckBox">
     <value>次回からこのメッセージを表示しない(&amp;N)</value>
   </data>
+  <data name="Enum.PasteNewLineCharConfirmation.None">
+    <value>確認しない</value>
+  </data>
+  <data name="Enum.PasteNewLineCharConfirmation.Warning">
+    <value>警告のみ</value>
+  </data>
+  <data name="Enum.PasteNewLineCharConfirmation.Preview">
+    <value>貼り付ける内容を確認</value>
+  </data>
 </root>

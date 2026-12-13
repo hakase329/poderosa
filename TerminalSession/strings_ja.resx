@@ -381,4 +381,19 @@ New Line</value>
   <data name="Form.ShortcutFileOptionsDialog._saveButton">
     <value>保存...</value>
   </data>
+  <data name="Form.PastePreviewDialog.Caption">
+    <value>貼り付ける内容の確認</value>
+  </data>
+  <data name="Form.PastePreviewDialog.Message">
+    <value>次の内容を貼り付けます。内容を確認して「貼り付け」を押してください。(編集するときは「編集する」をチェック)</value>
+  </data>
+  <data name="Form.PastePreviewDialog.Info">
+    <value>{0} 行、{1} 文字   (Ctrl+Enter: 貼り付け / Esc: キャンセル)</value>
+  </data>
+  <data name="Form.PastePreviewDialog._pasteButton">
+    <value>貼り付け(&amp;P)</value>
+  </data>
+  <data name="Form.PastePreviewDialog._editCheckBox">
+    <value>編集する(&amp;E)</value>
+  </data>
 </root>
