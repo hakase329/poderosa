@@ -8,6 +8,12 @@
       The text is locked (read-only) when the dialog is opened.
       Check "Edit" to edit it.
 
+    * Fixed: SSH2 data was sent beyond the window size of the server.
+      (RFC 4254 5.2) The server may discard the data or close the channel
+      when a large data is sent. The data beyond the window is now kept
+      until the server adjusts the window. If the server doesn't adjust the
+      window within 10 seconds, the data is sent as before.
+
 4.8.1-cc.2 (Claude Code friendly fork)
 --------------------------------------
     * Added: Option to send ESC + CR by Shift+Enter key.

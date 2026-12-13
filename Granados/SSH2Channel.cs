@@ -10,6 +10,7 @@ using Granados.Util;
 using Granados.X11;
 using Granados.X11Forwarding;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -84,6 +85,27 @@ namespace Granados.SSH2 {
         private ISSHChannelEventHandler _handler = new SimpleSSHChannelEventHandler();
 
         private int? _maxDatagramSize = null;
+
+        // Data waiting for SSH_MSG_CHANNEL_WINDOW_ADJUST.
+        // The data must not be sent beyond the window size of the server. (RFC 4254 5.2)
+        private class PendingData {
+            public readonly byte[] Data;
+            public int Offset;
+            public int Length;
+            public PendingData(byte[] data, int offset, int length) {
+                Data = data;
+                Offset = offset;
+                Length = length;
+            }
+        }
+        private readonly Queue<PendingData> _pendingData = new Queue<PendingData>();  // protected by _stateSync
+        private bool _pendingEOF = false;   // protected by _stateSync
+        private bool _pendingClose = false; // protected by _stateSync
+        // Some servers may not send SSH_MSG_CHANNEL_WINDOW_ADJUST.
+        // If the window is not adjusted within this time, the window size of the server is ignored as before.
+        private const int WINDOW_ADJUST_TIMEOUT_MSEC = 10000;
+        private bool _ignoreServerWindow = false;   // protected by _stateSync
+        private Timer _windowAdjustTimer;   // protected by _stateSync
 
         /// <summary>
         /// Event that notifies that this channel is already dead.
@@ -396,21 +418,137 @@ namespace Granados.SSH2 {
                     throw new SSHChannelInvalidOperationException("Channel already closed");
                 }
 
+                if (_pendingClose) {
+                    throw new SSHChannelInvalidOperationException("Channel already closed");
+                }
+
                 int offset = data.Offset;
                 int length = data.Length;
-                int maxSize = MaxChannelDatagramSize;
 
-                do {
-                    int datagramSize = (length > maxSize) ? maxSize : length;
-                    Transmit(
-                        datagramSize,
-                        new SSH2Packet(SSH2PacketType.SSH_MSG_CHANNEL_DATA)
-                            .WriteUInt32(RemoteChannel)
-                            .WriteAsString(data.Data, offset, datagramSize)
-                    );
-                    offset += datagramSize;
-                    length -= datagramSize;
-                } while (length > 0);
+                if (_pendingData.Count == 0) {
+                    int sent = TransmitDataWithinWindow(data.Data, offset, length);
+                    offset += sent;
+                    length -= sent;
+                }
+
+                if (length > 0) {
+                    // keep the remaining data until the window is adjusted
+                    byte[] copy = new byte[length];
+                    Buffer.BlockCopy(data.Data, offset, copy, 0, length);
+                    _pendingData.Enqueue(new PendingData(copy, 0, length));
+                    StartWindowAdjustTimer();
+                    _protocolEventManager.Trace("CH[{0}] waiting window adjustment : pending {1} bytes", LocalChannel, length);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Sends the channel data as far as the window size of the server allows.
+        /// </summary>
+        /// <returns>number of bytes sent</returns>
+        private int TransmitDataWithinWindow(byte[] data, int offset, int length) {
+            int maxSize = MaxChannelDatagramSize;
+            int sent = 0;
+            while (length > 0) {
+                int datagramSize = (length > maxSize) ? maxSize : length;
+                if (!_ignoreServerWindow && _serverWindowSizeLeft < (uint)datagramSize) {
+                    datagramSize = (int)_serverWindowSizeLeft;
+                    if (datagramSize <= 0) {
+                        break;
+                    }
+                }
+                Transmit(
+                    datagramSize,
+                    new SSH2Packet(SSH2PacketType.SSH_MSG_CHANNEL_DATA)
+                        .WriteUInt32(RemoteChannel)
+                        .WriteAsString(data, offset, datagramSize)
+                );
+                offset += datagramSize;
+                length -= datagramSize;
+                sent += datagramSize;
+            }
+            return sent;
+        }
+
+        /// <summary>
+        /// Sends the pending data as far as the window size of the server allows.
+        /// </summary>
+        /// <remarks>must be called in the lock of _stateSync.</remarks>
+        /// <returns>true if <see cref="Close()"/> has to be called by the caller (out of the lock).</returns>
+        private bool FlushPendingData() {
+            while (_pendingData.Count > 0) {
+                PendingData pending = _pendingData.Peek();
+                int sent = TransmitDataWithinWindow(pending.Data, pending.Offset, pending.Length);
+                pending.Offset += sent;
+                pending.Length -= sent;
+                if (pending.Length > 0) {
+                    break;
+                }
+                _pendingData.Dequeue();
+            }
+
+            if (_pendingData.Count > 0) {
+                StartWindowAdjustTimer();
+                return false;
+            }
+
+            StopWindowAdjustTimer();
+
+            if (_pendingEOF) {
+                _pendingEOF = false;
+                TransmitEOF();
+            }
+
+            if (_pendingClose) {
+                _pendingClose = false;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Discards the pending data.
+        /// </summary>
+        /// <remarks>must be called in the lock of _stateSync.</remarks>
+        private void DiscardPendingData() {
+            _pendingData.Clear();
+            _pendingEOF = false;
+            _pendingClose = false;
+            StopWindowAdjustTimer();
+        }
+
+        private void StartWindowAdjustTimer() {
+            if (_windowAdjustTimer == null) {
+                _windowAdjustTimer = new Timer(OnWindowAdjustTimeout);
+            }
+            _windowAdjustTimer.Change(WINDOW_ADJUST_TIMEOUT_MSEC, Timeout.Infinite);
+        }
+
+        private void StopWindowAdjustTimer() {
+            if (_windowAdjustTimer != null) {
+                _windowAdjustTimer.Dispose();
+                _windowAdjustTimer = null;
+            }
+        }
+
+        private void OnWindowAdjustTimeout(object state) {
+            bool callClose = false;
+            try {
+                lock (_stateSync) {
+                    if (_pendingData.Count == 0 || _state == State.Closing || _state == State.Closed) {
+                        return;
+                    }
+                    _protocolEventManager.Trace(
+                        "CH[{0}] the window was not adjusted by the server. the window size of the server will be ignored.", LocalChannel);
+                    _ignoreServerWindow = true;
+                    callClose = FlushPendingData();
+                }
+                if (callClose) {
+                    Close();
+                }
+            }
+            catch (Exception e) {
+                _protocolEventManager.Trace("CH[{0}] error in sending pending data : {1}", LocalChannel, e.Message);
             }
         }
 
@@ -424,12 +562,22 @@ namespace Granados.SSH2 {
                     throw new SSHChannelInvalidOperationException("Channel already closed");
                 }
 
-                Transmit(
-                    0,
-                    new SSH2Packet(SSH2PacketType.SSH_MSG_CHANNEL_EOF)
-                        .WriteUInt32(RemoteChannel)
-                );
+                if (_pendingData.Count > 0) {
+                    // EOF is sent after the pending data
+                    _pendingEOF = true;
+                    return;
+                }
+
+                TransmitEOF();
             }
+        }
+
+        private void TransmitEOF() {
+            Transmit(
+                0,
+                new SSH2Packet(SSH2PacketType.SSH_MSG_CHANNEL_EOF)
+                    .WriteUInt32(RemoteChannel)
+            );
 
             _protocolEventManager.Trace("CH[{0}] send EOF", LocalChannel);
         }
@@ -462,6 +610,12 @@ namespace Granados.SSH2 {
 
             lock (_stateSync) {
                 if (_state != State.Established && _state != State.Ready) {
+                    return;
+                }
+
+                if (_pendingData.Count > 0) {
+                    // the channel is closed after the pending data was sent
+                    _pendingClose = true;
                     return;
                 }
 
@@ -596,6 +750,7 @@ namespace Granados.SSH2 {
         /// <param name="byServer"></param>
         private void SetStateClosed(bool byServer) {
             lock (_stateSync) {
+                DiscardPendingData();
                 if (_state == State.Closed) {
                     return;
                 }
@@ -650,6 +805,7 @@ namespace Granados.SSH2 {
 
             DataFragment dataFragmentArg;
             uint dataTypeCodeArg;
+            bool callCloseArg = false;
 
             lock (_stateSync) {
                 switch (_state) {
@@ -729,6 +885,7 @@ namespace Granados.SSH2 {
                                     // some servers may not send SSH_MSG_CHANNEL_WINDOW_ADJUST.
                                     // it is dangerous to wait this message in send procedure
                                     _serverWindowSizeLeft += bytesToAdd;
+                                    callCloseArg = FlushPendingData();
                                 }
                                 goto OnWindowAdjust;
                             case SSH2PacketType.SSH_MSG_CHANNEL_SUCCESS:
@@ -785,6 +942,9 @@ namespace Granados.SSH2 {
             _protocolEventManager.Trace(
                 "CH[{0}] adjusted remote window size to {1}",
                 LocalChannel, _serverWindowSizeLeft);
+            if (callCloseArg) {
+                Close();
+            }
             return;
 
         OnUnhandledPacket:
@@ -800,7 +960,7 @@ namespace Granados.SSH2 {
         /// <param name="packet">packet object</param>
         protected void Transmit(int consumedSize, SSH2Packet packet) {
             if (_serverWindowSizeLeft < (uint)consumedSize) {
-                // FIXME: currently, window size on the remote side is totally ignored...
+                // this happens only if the window size of the server is ignored. (see OnWindowAdjustTimeout())
                 _serverWindowSizeLeft = 0;
             }
             else {
