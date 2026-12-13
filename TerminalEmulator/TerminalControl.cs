@@ -120,21 +120,27 @@ namespace Poderosa.Terminal {
             }
         }
 
+        // Note:
+        //  _session may be null when the session is detached (e.g. while closing the pane),
+        //  and some events (key, focus, resize, BeginInvoke'd methods) may come after that.
+        //  These methods return null in such case.
+
         protected ITerminalSettings GetTerminalSettings() {
-            // FIXME: In rare case, _session may be null...
-            return _session.TerminalSettings;
+            ITerminalControlHost session = _session;
+            return (session != null) ? session.TerminalSettings : null;
         }
         protected TerminalTransmission GetTerminalTransmission() {
-            // FIXME: In rare case, _session may be null...
-            return _session.TerminalTransmission;
+            ITerminalControlHost session = _session;
+            return (session != null) ? session.TerminalTransmission : null;
         }
         protected AbstractTerminal GetTerminal() {
-            // FIXME: In rare case, _session may be null...
-            return _session.Terminal;
+            ITerminalControlHost session = _session;
+            return (session != null) ? session.Terminal : null;
         }
         private bool IsConnectionClosed() {
-            // FIXME: In rare case, _session may be null...
-            return _session.TerminalTransmission.Connection.IsClosed;
+            // a detached control is treated as closed
+            ITerminalControlHost session = _session;
+            return session == null || session.TerminalTransmission.Connection.IsClosed;
         }
 
 
@@ -332,11 +338,17 @@ namespace Poderosa.Terminal {
                 // UI thread may be waiting for unlocking of the current document in the OnPaint handler.
                 // If the caller is locking the current document, Invoke() causes dead lock.
                 this.BeginInvoke((MethodInvoker)delegate() {
-                    GetTerminalTransmission().Transmit(data, offset, length);
+                    TerminalTransmission t = GetTerminalTransmission();
+                    if (t != null) {
+                        t.Transmit(data, offset, length);
+                    }
                 });
             }
             else {
-                GetTerminalTransmission().Transmit(data, offset, length);
+                TerminalTransmission t = GetTerminalTransmission();
+                if (t != null) {
+                    t.Transmit(data, offset, length);
+                }
             }
         }
 
@@ -351,11 +363,17 @@ namespace Poderosa.Terminal {
                 // UI thread may be waiting for unlocking of the current document in the OnPaint handler.
                 // If the caller is locking the current document, Invoke() causes dead lock.
                 this.BeginInvoke((MethodInvoker)delegate() {
-                    GetTerminalTransmission().TransmitDirect(data, offset, length);
+                    TerminalTransmission t = GetTerminalTransmission();
+                    if (t != null) {
+                        t.TransmitDirect(data, offset, length);
+                    }
                 });
             }
             else {
-                GetTerminalTransmission().TransmitDirect(data, offset, length);
+                TerminalTransmission t = GetTerminalTransmission();
+                if (t != null) {
+                    t.TransmitDirect(data, offset, length);
+                }
             }
         }
 
@@ -657,16 +675,24 @@ namespace Poderosa.Terminal {
                 SendBytes(_sendCharBuffer);
             }
             else {
+                ITerminalSettings settings = GetTerminalSettings();
+                if (settings == null) {
+                    return;
+                }
                 byte[] data;
-                if (_encoderCache.Get(GetTerminalSettings().Encoding).GetBytes(ch, out data)) {
+                if (_encoderCache.Get(settings.Encoding).GetBytes(ch, out data)) {
                     SendBytes(data);
                 }
             }
         }
 
         public void SendCharArray(char[] chs) {
+            ITerminalSettings settings = GetTerminalSettings();
+            if (settings == null) {
+                return;
+            }
             byte[] data;
-            if (_encoderCache.Get(GetTerminalSettings().Encoding).GetBytes(chs, out data)) {
+            if (_encoderCache.Get(settings.Encoding).GetBytes(chs, out data)) {
                 SendBytes(data);
             }
         }
@@ -826,8 +852,9 @@ namespace Poderosa.Terminal {
             }
             else {
                 this.SendChar(e.KeyChar);
-                if (_session.TerminalSettings.EnabledCharTriggerIntelliSense && _session.Terminal.TerminalMode == TerminalMode.Normal)
-                    _session.Terminal.IntelliSense.ProcessChar(e.KeyChar);
+                ITerminalControlHost session = _session;
+                if (session != null && session.TerminalSettings.EnabledCharTriggerIntelliSense && session.Terminal.TerminalMode == TerminalMode.Normal)
+                    session.Terminal.IntelliSense.ProcessChar(e.KeyChar);
             }
         }
 
@@ -835,12 +862,16 @@ namespace Poderosa.Terminal {
             //キーを押しっぱなしにしたときにキャレットがブリンクするのはちょっと見苦しいのでキー入力があるたびにタイマをリセット
             _caret.KeepActiveUntilNextTick();
             _resetViewTop = true;
-            GetTerminalTransmission().Transmit(data);
+            TerminalTransmission t = GetTerminalTransmission();
+            if (t != null) {
+                t.Transmit(data);
+            }
         }
 
         private bool IsAcceptableUserInput(TerminalDocument document) {
             //TODO: ModalTerminalTaskの存在が理由で拒否するときはステータスバーか何かに出すのがよいかも
-            if (document == null || IsConnectionClosed() || _session.Terminal.CurrentModalTerminalTask != null || document.KeySendLocked)
+            ITerminalControlHost session = _session;
+            if (document == null || session == null || IsConnectionClosed() || session.Terminal.CurrentModalTerminalTask != null || document.KeySendLocked)
                 return false;
             else
                 return true;
@@ -848,8 +879,12 @@ namespace Poderosa.Terminal {
         }
 
         private void ProcessSequenceKey(Keys modifier, Keys body) {
+            AbstractTerminal terminal = GetTerminal();
+            if (terminal == null) {
+                return;
+            }
             byte[] data;
-            data = GetTerminal().SequenceKeyData(modifier, body);
+            data = terminal.SequenceKeyData(modifier, body);
             SendBytes(data);
         }
 
@@ -997,12 +1032,15 @@ namespace Poderosa.Terminal {
             //Documentへ通知
             document.Resize(width, height);
 
-            if (_session.Terminal.CurrentModalTerminalTask != null)
+            ITerminalControlHost session = _session;
+            if (session == null)
+                return; // detached
+            if (session.Terminal.CurrentModalTerminalTask != null)
                 return; //別タスクが走っているときは無視
-            GetTerminal().Reset();
+            session.Terminal.Reset();
 
             //接続先へ通知
-            GetTerminalTransmission().Resize(width, height);
+            session.TerminalTransmission.Resize(width, height);
 
             Invalidate(); // redraw now
         }
@@ -1054,7 +1092,8 @@ namespace Poderosa.Terminal {
         }
         public void ApplyTerminalOptions(ITerminalEmulatorOptions opt) {
             if (this.HasDocument) {
-                if (GetTerminalSettings().UsingDefaultRenderProfile) {
+                ITerminalSettings settings = GetTerminalSettings();
+                if (settings != null && settings.UsingDefaultRenderProfile) {
                     ApplyRenderProfile(opt.CreateRenderProfile());
                 }
                 _caret.Style = opt.CaretType;
@@ -1074,7 +1113,8 @@ namespace Poderosa.Terminal {
             base.OnGotFocus(args);
             if (!this.HasDocument)
                 return;
-            if (GetTerminal().GetFocusReportingMode()) {
+            AbstractTerminal terminal = GetTerminal();
+            if (terminal != null && terminal.GetFocusReportingMode()) {
                 byte[] data = new byte[] { 0x1b, 0x5b, 0x49 };
                 TransmitDirect(data, 0, data.Length);
             }
@@ -1091,7 +1131,8 @@ namespace Poderosa.Terminal {
             base.OnLostFocus(args);
             if (!this.HasDocument)
                 return;
-            if (GetTerminal().GetFocusReportingMode()) {
+            AbstractTerminal terminal = GetTerminal();
+            if (terminal != null && terminal.GetFocusReportingMode()) {
                 byte[] data = new byte[] { 0x1b, 0x5b, 0x4f };
                 TransmitDirect(data, 0, data.Length);
             }

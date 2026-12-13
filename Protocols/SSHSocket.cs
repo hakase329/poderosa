@@ -36,6 +36,12 @@ namespace Poderosa.Protocols {
         protected IByteAsyncInputStream _callback;
         private bool _normalTerminationCalled;
 
+        // The abnormal termination may be notified before the terminal sets the callback.
+        // (e.g. the server rejects the keyboard-interactive authentication immediately)
+        // In such case, the message is kept and notified when the callback is set.
+        private readonly object _terminationSync = new object();
+        private string _pendingAbnormalTerminationMessage;  // protected by _terminationSync
+
         public SSHConnectionEventReceiverBase(SSHTerminalConnection parent) {
             _parent = parent;
         }
@@ -83,7 +89,30 @@ namespace Poderosa.Protocols {
             Debug.WriteLine(String.Format("Unexpected SSH packet type {0}", type));
         }
 
+        /// <summary>
+        /// Sets the callback, and notifies the pending abnormal termination.
+        /// </summary>
+        protected void SetCallback(IByteAsyncInputStream cb) {
+            string pendingMessage;
+            lock (_terminationSync) {
+                _callback = cb;
+                pendingMessage = _pendingAbnormalTerminationMessage;
+                _pendingAbnormalTerminationMessage = null;
+            }
+            if (pendingMessage != null && cb != null) {
+                // the callback is called on the UI thread now. notify it on another thread as usual.
+                Task.Run(() => OnAbnormalTerminationCore(pendingMessage));
+            }
+        }
+
         protected void OnNormalTerminationCore() {
+            lock (_terminationSync) {
+                if (_callback == null && _pendingAbnormalTerminationMessage != null) {
+                    // the abnormal termination will be notified later
+                    return;
+                }
+            }
+
             if (_normalTerminationCalled)
                 return;
 
@@ -103,14 +132,25 @@ namespace Poderosa.Protocols {
             }
         }
         protected void OnAbnormalTerminationCore(string msg) {
-            _parent.CloseBySocket();
+            lock (_terminationSync) {
+                if (_callback == null) {
+                    // the terminal is not ready. notify it later. (see SetCallback())
+                    _pendingAbnormalTerminationMessage = msg ?? "";
+                    return;
+                }
+            }
 
+            // Note: CloseBySocket() is called after the callback.
+            //       The callback doesn't show the message if the connection is already closed.
             try {
                 if (_callback != null)
                     _callback.OnAbnormalTermination(msg);
             }
             catch (Exception ex) {
                 CloseError(ex);
+            }
+            finally {
+                _parent.CloseBySocket();
             }
         }
         //Termination処理の失敗時の処理
@@ -146,10 +186,10 @@ namespace Poderosa.Protocols {
         }
 
         public void RepeatAsyncRead(IByteAsyncInputStream cb) {
-            _callback = cb;
             if (_channelHandler != null) {
                 _channelHandler.SetReceptionHandler(cb);
             }
+            SetCallback(cb);
         }
 
         public override void CleanupErrorStatus() {
@@ -304,15 +344,13 @@ namespace Poderosa.Protocols {
             _keyboardInteractiveAuthHanlder = null;
             try {
                 if (!success) {
-                    ForceDisposed();
+                    // Note: the connection is closed in OnAbnormalTerminationCore() after showing the message.
                     throw new Exception(PEnv.Strings.GetString("Message.SSHSocket.AuthenticationFailed"));
                 }
 
                 OpenShell();
             }
             catch (Exception e) {
-                // FIXME:
-                //  the message will not be displayed...
                 OnAbnormalTerminationCore(e.Message);
             }
         }
@@ -396,8 +434,6 @@ namespace Poderosa.Protocols {
         }
 
         public void OnError(Exception error) {
-            // FIXME: In this case, something message should be displayed for the user.
-            //        OnAbnormalTerminationCore() doesn't show the message.
             _onAbnormalTermination(error.Message);
         }
 

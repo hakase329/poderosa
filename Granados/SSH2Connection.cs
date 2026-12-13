@@ -2321,12 +2321,17 @@ namespace Granados.SSH2 {
                 KeyboardInteractiveAuthenticationFinished(userAuthResult);
             }
 
-            if (userAuthResult == false) {
-                _connection.Close();
-            }
-
             // notify
-            _kiHandler.OnKeyboardInteractiveAuthenticationCompleted(userAuthResult, error);
+            // Note: this must be called before closing the connection.
+            //       If the connection is closed first, the handler cannot tell the user why the connection was closed.
+            try {
+                _kiHandler.OnKeyboardInteractiveAuthenticationCompleted(userAuthResult, error);
+            }
+            finally {
+                if (userAuthResult == false) {
+                    _connection.Close();
+                }
+            }
 
             _receivedPacket.Clear();
         }

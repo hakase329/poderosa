@@ -8,6 +8,26 @@
       The text is locked (read-only) when the dialog is opened.
       Check "Edit" to edit it.
 
+    * Fixed: SSH2 data was sent beyond the window size of the server.
+      (RFC 4254 5.2) The server may discard the data or close the channel
+      when a large data is sent. The data beyond the window is now kept
+      until the server adjusts the window. If the server doesn't adjust the
+      window within 10 seconds, the data is sent as before.
+
+    * Fixed: When a connection timed out, the connection established after
+      the timeout was left open. It is closed now.
+
+    * Fixed: The message was not shown when an SSH or Telnet connection was
+      closed abnormally (e.g. by a network error or an authentication
+      error). The message is shown according to "Disconnect notification"
+      option, with the reason.
+
+    * Fixed: An error might occur when a key or focus event came after the
+      terminal pane was closed.
+
+    * Changed: A message in the status bar is shown for 10 seconds.
+      (It disappeared in 0.8 seconds.)
+
 4.8.1-cc.2 (Claude Code friendly fork)
 --------------------------------------
     * Added: Option to send ESC + CR by Shift+Enter key.

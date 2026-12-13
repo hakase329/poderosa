@@ -492,27 +492,28 @@ namespace Poderosa.Terminal {
         }
 
         public void OnAbnormalTermination(string msg) {
-            //TODO メッセージを GEnv.Strings.GetString("Message.TerminalDataReceiver.GenericError"),_tag.Connection.Param.ShortDescription, msg
             if (!GetConnection().IsClosed) { //閉じる指令を出した後のエラーは表示しない
                 GetConnection().Close();
-                ShowAbnormalTerminationMessage();
+                ShowAbnormalTerminationMessage(msg);
             }
             Cleanup(msg);
         }
-        private void ShowAbnormalTerminationMessage() {
+        private void ShowAbnormalTerminationMessage(string reason) {
             IPoderosaMainWindow window = _session.OwnerWindow;
             if (window != null) {
                 Debug.Assert(window.AsForm().InvokeRequired);
                 ITCPParameter tcp = (ITCPParameter)GetConnection().Destination.GetAdapter(typeof(ITCPParameter));
                 if (tcp != null) {
-                    string msg = String.Format(GEnv.Strings.GetString("Message.AbstractTerminal.TCPDisconnected"), tcp.Destination);
+                    string format = GEnv.Strings.GetString("Message.AbstractTerminal.TCPDisconnected") ?? "{0}";
+                    string msg = String.Format(format, tcp.Destination);
+                    bool hasReason = !String.IsNullOrEmpty(reason);
 
                     switch (GEnv.Options.DisconnectNotification) {
                         case WarningOption.StatusBar:
-                            window.StatusBar.SetMainText(msg);
+                            window.StatusBar.SetMainText(hasReason ? msg + " (" + reason + ")" : msg);
                             break;
                         case WarningOption.MessageBox:
-                            window.Warning(msg); //TODO Disableオプションつきのサポート
+                            window.Warning(hasReason ? msg + "\n\n" + reason : msg);
                             break;
                     }
                 }

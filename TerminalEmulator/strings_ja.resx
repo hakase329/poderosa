@@ -385,4 +385,7 @@
   <data name="Enum.PasteNewLineCharConfirmation.Preview">
     <value>貼り付ける内容を確認</value>
   </data>
+  <data name="Message.AbstractTerminal.TCPDisconnected">
+    <value>{0} との接続が切れました。</value>
+  </data>
 </root>

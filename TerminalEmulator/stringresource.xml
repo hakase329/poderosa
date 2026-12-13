@@ -533,4 +533,8 @@ $Id: stringresource.xml,v 1.7 2012/03/18 01:26:33 kzmi Exp $
   <ja>貼り付ける内容を確認</ja>
   <en>Show the text to paste</en>
 </record>
+<record name="Message.AbstractTerminal.TCPDisconnected">
+  <ja>{0} との接続が切れました。</ja>
+  <en>The connection to {0} was closed.</en>
+</record>
 </string-resource>
