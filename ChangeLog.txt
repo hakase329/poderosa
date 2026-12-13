@@ -25,6 +25,9 @@
     * Fixed: An error might occur when a key or focus event came after the
       terminal pane was closed.
 
+    * Changed: A message in the status bar is shown for 10 seconds.
+      (It disappeared in 0.8 seconds.)
+
 4.8.1-cc.2 (Claude Code friendly fork)
 --------------------------------------
     * Added: Option to send ESC + CR by Shift+Enter key.

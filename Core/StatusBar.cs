@@ -22,7 +22,11 @@ using System.Diagnostics;
 
 namespace Poderosa.Forms {
     internal class PoderosaStatusBar : StatusStrip, IPoderosaStatusBar {
-        private Timer _timer;
+        private const int ICON_DISPLAY_MSEC = 800;
+        private const int MESSAGE_DISPLAY_MSEC = 10000;
+
+        private Timer _timer;   // clears the icon
+        private Timer _messageTimer;    // clears the message
 
         //TODO この構成はExtPからもってこないと
         private ToolStripStatusLabel _message;
@@ -39,8 +43,12 @@ namespace Poderosa.Forms {
             this.Items.Add(_bell);
 
             _timer = new Timer();
-            _timer.Interval = 800;
+            _timer.Interval = ICON_DISPLAY_MSEC;
             _timer.Tick += new EventHandler(OnTimer);
+
+            _messageTimer = new Timer();
+            _messageTimer.Interval = MESSAGE_DISPLAY_MSEC;
+            _messageTimer.Tick += new EventHandler(OnMessageTimer);
         }
 
         private ToolStripStatusLabel CreateIconPane() {
@@ -68,8 +76,10 @@ namespace Poderosa.Forms {
 
         protected override void Dispose(bool disposing) {
             base.Dispose(disposing);
-            if (disposing)
+            if (disposing) {
                 _timer.Dispose();
+                _messageTimer.Dispose();
+            }
         }
 
         #region IPoderosaStatusBar
@@ -84,8 +94,8 @@ namespace Poderosa.Forms {
             }
 
             _message.Text = msg;
-            _timer.Stop();
-            _timer.Start();
+            _messageTimer.Stop();
+            _messageTimer.Start();
         }
 
         public void SetStatusIcon(Image icon) {
@@ -100,10 +110,15 @@ namespace Poderosa.Forms {
         }
         #endregion
 
-        //TODO ちょっと雑。ベルと同じタイマーでいいのか？
         private void OnTimer(object sender, EventArgs args) {
             Debug.Assert(!this.InvokeRequired);
+            _timer.Stop();
             _bell.Image = null;
+        }
+
+        private void OnMessageTimer(object sender, EventArgs args) {
+            Debug.Assert(!this.InvokeRequired);
+            _messageTimer.Stop();
             _message.Text = "";
             this.Height = _defaultHeight; //複数行テキストのときなどで高さが拡大してしまうことがある
         }
