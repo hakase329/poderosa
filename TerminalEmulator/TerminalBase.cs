@@ -504,7 +504,8 @@ namespace Poderosa.Terminal {
                 Debug.Assert(window.AsForm().InvokeRequired);
                 ITCPParameter tcp = (ITCPParameter)GetConnection().Destination.GetAdapter(typeof(ITCPParameter));
                 if (tcp != null) {
-                    string msg = String.Format(GEnv.Strings.GetString("Message.AbstractTerminal.TCPDisconnected"), tcp.Destination);
+                    string format = GEnv.Strings.GetString("Message.AbstractTerminal.TCPDisconnected") ?? "{0}";
+                    string msg = String.Format(format, tcp.Destination);
                     bool hasReason = !String.IsNullOrEmpty(reason);
 
                     switch (GEnv.Options.DisconnectNotification) {
