@@ -521,4 +521,16 @@ $Id: stringresource.xml,v 1.7 2012/03/18 01:26:33 kzmi Exp $
   <en>Do &amp;not display this message from next time</en>
 </record>
 
+<record name="Enum.PasteNewLineCharConfirmation.None">
+  <ja>確認しない</ja>
+  <en>Don't confirm</en>
+</record>
+<record name="Enum.PasteNewLineCharConfirmation.Warning">
+  <ja>警告のみ</ja>
+  <en>Warning only</en>
+</record>
+<record name="Enum.PasteNewLineCharConfirmation.Preview">
+  <ja>貼り付ける内容を確認</ja>
+  <en>Show the text to paste</en>
+</record>
 </string-resource>

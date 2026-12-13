@@ -59,15 +59,26 @@ namespace Poderosa.Commands {
                 return CommandResult.Ignored;
 
             ITerminalEmulatorOptions options = TerminalSessionsPlugin.Instance.TerminalEmulatorService.TerminalEmulatorOptions;
-            if (options.AlertOnPasteNewLineChar) {
+            PasteNewLineCharConfirmation confirmation = options.PasteNewLineCharConfirmation;
+            if (confirmation != PasteNewLineCharConfirmation.None) {
                 // Data will be split by CR, LF, CRLF or Environment.NewLine by TextReader.ReadLine,
                 // So we check the data about CR, LF and Environment.NewLine.
                 if (data.IndexOfAny(new char[] { '\r', '\n' }) >= 0 || data.Contains(Environment.NewLine)) {
                     IPoderosaForm form = view.ParentForm;
                     if (form != null) {
-                        DialogResult res = form.AskUserYesNo(TEnv.Strings.GetString("Message.AskPasteNewLineChar"));
-                        if (res != DialogResult.Yes) {
-                            return CommandResult.Ignored;
+                        if (confirmation == PasteNewLineCharConfirmation.Preview) {
+                            // show the text to paste. the user can edit it.
+                            string edited = PastePreviewDialog.Show(form.AsForm(), data);
+                            if (String.IsNullOrEmpty(edited)) {
+                                return CommandResult.Ignored;
+                            }
+                            data = edited;
+                        }
+                        else {
+                            DialogResult res = form.AskUserYesNo(TEnv.Strings.GetString("Message.AskPasteNewLineChar"));
+                            if (res != DialogResult.Yes) {
+                                return CommandResult.Ignored;
+                            }
                         }
                     }
                 }

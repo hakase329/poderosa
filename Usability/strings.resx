@@ -358,8 +358,8 @@
   <data name="Form.OptionDialog._commandPopupInTaskBar">
     <value>Shows command result pop-ups in the task ba&amp;r</value>
   </data>
-  <data name="Form.OptionDialog._alertOnPasteNewLineCharCheck">
-    <value>Show alert when new-line character will be pasted</value>
+  <data name="Form.OptionDialog._pasteNewLineCharConfirmationLabel">
+    <value>Pasting text with new-line:</value>
   </data>
   <data name="Form.OptionDialog._allowOSC52ClipboardWriteCheck">
     <value>Allow writing to the clipboard by OSC 52</value>

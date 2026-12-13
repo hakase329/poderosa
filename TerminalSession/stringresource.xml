@@ -524,4 +524,24 @@ $Id: stringresource.xml,v 1.7 2012/03/14 16:33:38 kzmi Exp $
   <en>Save...</en>
 </record>
 
+<record name="Form.PastePreviewDialog.Caption">
+  <ja>貼り付ける内容の確認</ja>
+  <en>Confirm the text to paste</en>
+</record>
+<record name="Form.PastePreviewDialog.Message">
+  <ja>次の内容を貼り付けます。内容を確認して「貼り付け」を押してください。(編集するときは「編集する」をチェック)</ja>
+  <en>The following text will be pasted. Check it and press "Paste". (Check "Edit" to edit the text.)</en>
+</record>
+<record name="Form.PastePreviewDialog.Info">
+  <ja>{0} 行、{1} 文字   (Ctrl+Enter: 貼り付け / Esc: キャンセル)</ja>
+  <en>{0} lines, {1} characters   (Ctrl+Enter: Paste / Esc: Cancel)</en>
+</record>
+<record name="Form.PastePreviewDialog._pasteButton">
+  <ja>貼り付け(&amp;P)</ja>
+  <en>&amp;Paste</en>
+</record>
+<record name="Form.PastePreviewDialog._editCheckBox">
+  <ja>編集する(&amp;E)</ja>
+  <en>&amp;Edit</en>
+</record>
 </string-resource>

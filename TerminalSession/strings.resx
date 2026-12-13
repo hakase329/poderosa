@@ -381,4 +381,19 @@ New Line</value>
   <data name="Form.ShortcutFileOptionsDialog._saveButton">
     <value>Save...</value>
   </data>
+  <data name="Form.PastePreviewDialog.Caption">
+    <value>Confirm the text to paste</value>
+  </data>
+  <data name="Form.PastePreviewDialog.Message">
+    <value>The following text will be pasted. Check it and press "Paste". (Check "Edit" to edit the text.)</value>
+  </data>
+  <data name="Form.PastePreviewDialog.Info">
+    <value>{0} lines, {1} characters   (Ctrl+Enter: Paste / Esc: Cancel)</value>
+  </data>
+  <data name="Form.PastePreviewDialog._pasteButton">
+    <value>&amp;Paste</value>
+  </data>
+  <data name="Form.PastePreviewDialog._editCheckBox">
+    <value>&amp;Edit</value>
+  </data>
 </root>

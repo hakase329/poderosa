@@ -1,3 +1,13 @@
+4.8.1-cc.3 (Claude Code friendly fork, unreleased)
+---------------------------------------------------
+    * Added: The text to paste can be confirmed (and edited) before pasting
+      when it contains a new-line character, like Tera Term.
+      Options > Terminal > Copy and Paste > "Pasting text with new-line":
+      "Don't confirm", "Warning only" (as before) or "Show the text to paste".
+      In the confirmation dialog, Ctrl+Enter pastes and Esc cancels.
+      The text is locked (read-only) when the dialog is opened.
+      Check "Edit" to edit it.
+
 4.8.1-cc.2 (Claude Code friendly fork)
 --------------------------------------
     * Added: Option to send ESC + CR by Shift+Enter key.

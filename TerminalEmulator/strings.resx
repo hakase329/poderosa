@@ -376,4 +376,13 @@
   <data name="Form.WarningWithDisableOption._disableCheckBox">
     <value>Do &amp;not display this message from next time</value>
   </data>
+  <data name="Enum.PasteNewLineCharConfirmation.None">
+    <value>Don't confirm</value>
+  </data>
+  <data name="Enum.PasteNewLineCharConfirmation.Warning">
+    <value>Warning only</value>
+  </data>
+  <data name="Enum.PasteNewLineCharConfirmation.Preview">
+    <value>Show the text to paste</value>
+  </data>
 </root>

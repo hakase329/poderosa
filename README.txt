@@ -58,6 +58,12 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      閉じる (本家: Alt+W)、上下に分割 (本家: Alt+H)、左右に分割 (本家: Alt+J)
      必要な場合は オプション > コマンド > ウィンドウ で設定できます。
 
+ - 改行を含む文字列を貼り付けるとき、貼り付ける内容を確認・編集できる設定 (Tera Term と同様)
+     オプション > ターミナル > コピーとペースト
+     「改行を含む貼り付けの確認」で「確認しない」「警告のみ」「貼り付ける内容を確認」から選択
+     (確認画面では Ctrl+Enter で貼り付け、Esc でキャンセル。
+      誤って書き換えないよう最初は編集できない状態で、「編集する」をチェックすると編集できます)
+
  - セキュリティの強化
      - プログラムやマクロを実行するショートカットファイル (.gts) を開くときに確認する
      - ショートカットファイルと SOCKS のパスワードを Windows の DPAPI で暗号化して保存する
@@ -96,6 +102,10 @@ Changes from Poderosa 4.8.1:
 
  - Synchronized output (DEC private mode 2026)
      Redrawing is suspended while the mode is set (up to 200 ms).
+
+ - Option to confirm (and edit) the text to paste when it contains
+   a new-line character (like Tera Term)
+     Options > Terminal > Copy and Paste
 
  - Security hardening
      - Confirmation before a shortcut file (.gts) runs a program or a macro
