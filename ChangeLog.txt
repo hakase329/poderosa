@@ -1,4 +1,4 @@
-4.8.1-cc.3 (Claude Code friendly fork, unreleased)
+4.8.1-cc.3 (Claude Code friendly fork)
 ---------------------------------------------------
     * Added: The text to paste can be confirmed (and edited) before pasting
       when it contains a new-line character, like Tera Term.
