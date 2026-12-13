@@ -166,7 +166,8 @@ namespace Poderosa.Protocols {
         private AutoResetEvent _event;
         private ITerminalConnection _result;
         private string _errorMessage;
-        private bool _timeout;
+        private bool _timeout;  // protected by _sync
+        private readonly object _sync = new object();
 
         public SilentClient(IPoderosaForm form) {
             _event = new AutoResetEvent(false);
@@ -174,18 +175,32 @@ namespace Poderosa.Protocols {
         }
 
         public void SuccessfullyExit(ITerminalConnection result) {
-            if (_timeout)
-                return;
-            _result = result;
-            //_result.SetServerInfo(((TCPTerminalParam)_result.Param).Host, swt.IPAddress);
-            _event.Set();
+            lock (_sync) {
+                if (!_timeout) {
+                    _result = result;
+                    //_result.SetServerInfo(((TCPTerminalParam)_result.Param).Host, swt.IPAddress);
+                    _event.Set();
+                    return;
+                }
+            }
+
+            // The connection was established after the timeout, and nobody uses it.
+            // Close it so that the connection (or the login session on the server) doesn't remain.
+            try {
+                result.Close();
+            }
+            catch (Exception ex) {
+                RuntimeUtil.SilentReportException(ex);
+            }
         }
         public void ConnectionFailed(string message) {
             Debug.Assert(message != null);
-            _errorMessage = message;
-            if (_timeout)
-                return;
-            _event.Set();
+            lock (_sync) {
+                if (_timeout)
+                    return;
+                _errorMessage = message;
+                _event.Set();
+            }
         }
 
         public IInterruptableConnectorClient InterruptableConnectorClient {
@@ -200,10 +215,26 @@ namespace Poderosa.Protocols {
                 throw new ArgumentException("IInterruptable object is not correct");
 
             if (!_event.WaitOne(timeout, true)) {
-                _timeout = true; //TODO 接続を中止すべきか
-                _errorMessage = PEnv.Strings.GetString("Message.ConnectionTimedOut");
+                lock (_sync) {
+                    // the result may be set just after the timeout
+                    if (_result == null) {
+                        _timeout = true;
+                        _errorMessage = PEnv.Strings.GetString("Message.ConnectionTimedOut");
+                    }
+                }
+                if (_timeout) {
+                    // abort the connection. if it is established later, it is closed in SuccessfullyExit().
+                    try {
+                        intr.Interrupt();
+                    }
+                    catch (Exception ex) {
+                        RuntimeUtil.SilentReportException(ex);
+                    }
+                }
             }
-            _event.Close();
+            lock (_sync) {
+                _event.Close();
+            }
 
             if (_result == null) {
                 if (_form != null)
