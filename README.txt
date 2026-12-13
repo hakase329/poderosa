@@ -3,7 +3,7 @@ Poderosa (Claude Code friendly fork)
 This is an UNOFFICIAL fork of Poderosa, based on Poderosa 4.8.1.
 It fixes some points that are needed to use Claude Code comfortably.
 
-  Fork version : 4.8.1-cc.2
+  Fork version : 4.8.1-cc.3
   Repository   : https://github.com/hakase329/poderosa
   Original     : https://github.com/poderosaproject/poderosa
 
@@ -72,6 +72,10 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      - SSH ホスト鍵の指紋を SHA256 で表示し、鍵が変わったときは強く警告する
      - エスケープシーケンスなどによるメモリの使用量に上限を付ける
 
+ - 不具合の修正
+     - SSH でサーバの受信ウィンドウを超えてデータを送っていた問題
+     - SSH や Telnet が異常に切断されたとき、理由が表示されなかった問題
+
 詳しくは ChangeLog.txt をご覧ください。
 
 --------------------------------------------------------------------------
@@ -114,6 +118,10 @@ Changes from Poderosa 4.8.1:
      - DECRQCRA and the window title report (CSI 20t / 21t) are disabled by default
      - SHA256 fingerprint of the SSH host key, and a strong warning when it changed
      - Limits of the memory usage by escape sequences
+
+ - Bug fixes
+     - SSH2 data was sent beyond the window size of the server
+     - The reason was not shown when an SSH or Telnet connection was closed abnormally
 
  - No default shortcut key is assigned to "Close" (original: Alt+W),
    "Make a horizontal split" (original: Alt+H) and
