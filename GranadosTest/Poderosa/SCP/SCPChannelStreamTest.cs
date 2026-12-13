@@ -452,6 +452,9 @@ namespace Granados.Poderosa.SCP {
             return true;
         }
 
+        public void AbortWaitReady() {
+        }
+
         public void Send(DataFragment data) {
         }
 
