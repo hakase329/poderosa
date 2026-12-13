@@ -103,14 +103,17 @@ namespace Poderosa.Protocols {
             }
         }
         protected void OnAbnormalTerminationCore(string msg) {
-            _parent.CloseBySocket();
-
+            // Note: CloseBySocket() is called after the callback.
+            //       The callback doesn't show the message if the connection is already closed.
             try {
                 if (_callback != null)
                     _callback.OnAbnormalTermination(msg);
             }
             catch (Exception ex) {
                 CloseError(ex);
+            }
+            finally {
+                _parent.CloseBySocket();
             }
         }
         //Termination処理の失敗時の処理
@@ -311,8 +314,6 @@ namespace Poderosa.Protocols {
                 OpenShell();
             }
             catch (Exception e) {
-                // FIXME:
-                //  the message will not be displayed...
                 OnAbnormalTerminationCore(e.Message);
             }
         }
@@ -396,8 +397,6 @@ namespace Poderosa.Protocols {
         }
 
         public void OnError(Exception error) {
-            // FIXME: In this case, something message should be displayed for the user.
-            //        OnAbnormalTerminationCore() doesn't show the message.
             _onAbnormalTermination(error.Message);
         }
 

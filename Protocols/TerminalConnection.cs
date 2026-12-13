@@ -135,8 +135,14 @@ namespace Poderosa.Protocols {
 
         private GenericResult OnAbnormalTerminationCore(string msg) {
             try {
-                _ownerConnection.CloseBySocket();
-                _callback.OnAbnormalTermination(msg);
+                // Note: CloseBySocket() is called after the callback.
+                //       The callback doesn't show the message if the connection is already closed.
+                try {
+                    _callback.OnAbnormalTermination(msg);
+                }
+                finally {
+                    _ownerConnection.CloseBySocket();
+                }
                 return GenericResult.Succeeded;
             }
             catch (Exception ex) {
