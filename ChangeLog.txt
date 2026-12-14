@@ -8,6 +8,11 @@
 
     * Fixed: Icon handle was leaked when a pipe connection was opened.
 
+    * Changed: In the confirmation dialog of pasting text with new-line,
+      the "Paste" button has the focus and Enter pastes the text, like
+      Tera Term. While editing the text, Enter inserts a line break and
+      Ctrl+Enter pastes the text.
+
 4.8.1-cc.3 (Claude Code friendly fork)
 ---------------------------------------------------
     * Added: The text to paste can be confirmed (and edited) before pasting

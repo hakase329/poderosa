@@ -90,8 +90,9 @@ namespace Poderosa.Commands {
             _textBox.Multiline = true;
             // locked by default to avoid unintended changes. the user can unlock it by the check box.
             _textBox.ReadOnly = true;
-            _textBox.AcceptsReturn = true;
-            _textBox.AcceptsTab = true;
+            // while the text is locked, Enter pastes the text (AcceptButton) and Tab moves the focus.
+            _textBox.AcceptsReturn = false;
+            _textBox.AcceptsTab = false;
             _textBox.WordWrap = false;
             _textBox.ScrollBars = ScrollBars.Both;
             _textBox.MaxLength = 0; // no limit
@@ -112,10 +113,15 @@ namespace Poderosa.Commands {
             _editCheckBox.Text = sr.GetString("Form.PastePreviewDialog._editCheckBox");
             _editCheckBox.Checked = false;
             _editCheckBox.CheckedChanged += (s, e) => {
-                _textBox.ReadOnly = !_editCheckBox.Checked;
-                if (_editCheckBox.Checked) {
+                bool editable = _editCheckBox.Checked;
+                _textBox.ReadOnly = !editable;
+                // while editing, Enter and Tab are used in the text box. Ctrl+Enter pastes the text.
+                _textBox.AcceptsReturn = editable;
+                _textBox.AcceptsTab = editable;
+                if (editable) {
                     _textBox.Focus();
                 }
+                UpdateInfo();
             };
 
             _infoLabel = new Label();
@@ -157,7 +163,8 @@ namespace Poderosa.Commands {
             this.Controls.Add(buttonPanel);
             this.Controls.Add(_messageLabel);
 
-            // Enter is used for a line break in the text box. Ctrl+Enter pastes the text.
+            // Enter pastes the text, except while editing. (Ctrl+Enter always pastes the text.)
+            this.AcceptButton = _pasteButton;
             this.CancelButton = _cancelButton;
 
             this.ResumeLayout(false);
@@ -171,7 +178,8 @@ namespace Poderosa.Commands {
             // show the top of the text without selection
             _textBox.Select(0, 0);
             _textBox.ScrollToCaret();
-            _textBox.Focus();
+            // the paste button has the focus so that Enter pastes the text. (like Tera Term)
+            _pasteButton.Focus();
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData) {
@@ -187,7 +195,8 @@ namespace Poderosa.Commands {
             string text = _textBox.Text;
             int lines = (text.Length == 0) ? 0 : NEWLINE.Matches(text).Count + (text.EndsWith("\n") ? 0 : 1);
             int chars = NEWLINE.Replace(text, "").Length;
-            _infoLabel.Text = String.Format(TEnv.Strings.GetString("Form.PastePreviewDialog.Info"), lines, chars);
+            string pasteKey = (_editCheckBox != null && _editCheckBox.Checked) ? "Ctrl+Enter" : "Enter";
+            _infoLabel.Text = String.Format(TEnv.Strings.GetString("Form.PastePreviewDialog.Info"), lines, chars, pasteKey);
             _pasteButton.Enabled = text.Length > 0;
         }
 
