@@ -130,6 +130,7 @@ namespace Poderosa.SFTP {
                     ChangeExecutingState(false);
                     _fileTransferCancellation = null;
                 });
+            _scpThread.IsBackground = true;  // don't prevent the application from exiting
             _scpThread.Start();
         }
 
@@ -217,6 +218,7 @@ namespace Poderosa.SFTP {
                     ChangeExecutingState(false);
                     _fileTransferCancellation = null;
                 });
+            _scpThread.IsBackground = true;  // don't prevent the application from exiting
             _scpThread.Start();
         }
 
@@ -265,12 +267,36 @@ namespace Poderosa.SFTP {
 
         #region Common
 
+        /// <summary>
+        /// Executes the method on the UI thread.
+        /// Does nothing if the form has been closed.
+        /// </summary>
+        /// <remarks>
+        /// The file transfer thread may still be running for a while after the form was closed.
+        /// </remarks>
+        /// <returns>true if the method was executed.</returns>
+        private bool InvokeIfFormIsAlive(MethodInvoker method) {
+            if (_formClosed)
+                return false;
+            try {
+                this.Invoke(method);
+                return true;
+            }
+            catch (ObjectDisposedException) when (_formClosed || this.IsDisposed) {
+                return false;
+            }
+            catch (InvalidOperationException) when (_formClosed || this.IsDisposed) {
+                // the window handle has been destroyed
+                return false;
+            }
+        }
+
         private void ChangeExecutingState(bool executing) {
             if (_formClosed)
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)
+                InvokeIfFormIsAlive((MethodInvoker)
                     delegate() {
                         ChangeExecutingState(executing);
                     });
@@ -368,7 +394,7 @@ namespace Poderosa.SFTP {
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     ClearLog();
                 });
                 return;
@@ -382,7 +408,7 @@ namespace Poderosa.SFTP {
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     Log(message);
                 });
                 return;
@@ -402,7 +428,7 @@ namespace Poderosa.SFTP {
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     LogOverwrite(message);
                 });
                 return;
@@ -441,7 +467,7 @@ namespace Poderosa.SFTP {
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     UpdateProgressBarCore(targetFile, progress);
                 });
                 return;
@@ -476,8 +502,15 @@ namespace Poderosa.SFTP {
 
             _formClosed = true;
 
-            if (_scpThread != null && _scpThread.IsAlive)
-                _scpThread.Abort(); // FIXME: we need graceful cancellation
+            if (_scpThread != null && _scpThread.IsAlive) {
+                // Request cancellation instead of aborting the thread.
+                // The thread stops at the next check of the cancellation, or when the SSH connection is closed.
+                // The thread doesn't update the form after the form was closed. (see InvokeIfFormIsAlive())
+                Cancellation cancellation = _fileTransferCancellation;
+                if (cancellation != null) {
+                    cancellation.Cancel();
+                }
+            }
         }
 
         private void SCPForm_FormClosed(object sender, FormClosedEventArgs e) {

@@ -1,3 +1,13 @@
+4.8.1-cc.4 (Claude Code friendly fork, unreleased)
+---------------------------------------------------
+    * Fixed: An error might occur when the terminal was resized while the
+      connection was being closed.
+
+    * Fixed: SFTP / SCP transfer thread was aborted forcibly when the
+      window was closed. It is cancelled gracefully now.
+
+    * Fixed: Icon handle was leaked when a pipe connection was opened.
+
 4.8.1-cc.3 (Claude Code friendly fork)
 ---------------------------------------------------
     * Added: The text to paste can be confirmed (and edited) before pasting

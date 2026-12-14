@@ -211,11 +211,15 @@ namespace Poderosa.SFTP {
 
                             _sftpExecuting = false;
 
-                            Invoke((MethodInvoker)delegate() {
+                            InvokeIfFormIsAlive((MethodInvoker)delegate() {
                                 EnableControls();
                                 Cursor.Current = Cursors.Default;
                             });
                         }
+                    }
+                    catch (Exception e) when (_formClosed) {
+                        // errors caused by closing the form and the SFTP client are ignored
+                        Debug.WriteLine(e.Message);
                     }
                     catch (SFTPClientException e) {
                         Log("*** Error: " + e.Message);
@@ -230,6 +234,7 @@ namespace Poderosa.SFTP {
                         RuntimeUtil.ReportException(e);
                     }
                 });
+            _sftpThread.IsBackground = true;  // don't prevent the application from exiting
             _sftpThread.Start();
         }
 
@@ -258,7 +263,7 @@ namespace Poderosa.SFTP {
             BeginSFTPThread(delegate() {
                 SFTPInitailize_Init();
 
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     treeViewRemote.BeginUpdate();
                     treeViewRemote.Nodes.Clear();
                     TreeNode rootNode = CreateRootNode();
@@ -321,7 +326,7 @@ namespace Poderosa.SFTP {
                 }
             }
 
-            this.Invoke((MethodInvoker)delegate() {
+            InvokeIfFormIsAlive((MethodInvoker)delegate() {
                 treeViewRemote.BeginUpdate();
                 TreeNode dirNode = MakeDirectoryTree(fullPath, expand);
                 UpdateTreeDirectoryEntries(dirNode, entries);
@@ -411,8 +416,8 @@ namespace Poderosa.SFTP {
                 }
 
                 if (existence) {
-                    DialogResult result = DialogResult.None;
-                    this.Invoke((MethodInvoker)delegate() {
+                    DialogResult result = DialogResult.Cancel;  // cancel if the form has been closed
+                    InvokeIfFormIsAlive((MethodInvoker)delegate() {
                         string caption = SFTPPlugin.Instance.StringResource.GetString("SFTPForm.Confirmation");
                         string format = SFTPPlugin.Instance.StringResource.GetString("SFTPForm.AskOverwriteFormat");
                         string message = String.Format(format, remoteFullPath);
@@ -585,8 +590,8 @@ namespace Poderosa.SFTP {
                 bool existence = File.Exists(localFileFullPath);
 
                 if (existence) {
-                    DialogResult result = DialogResult.None;
-                    this.Invoke((MethodInvoker)delegate() {
+                    DialogResult result = DialogResult.Cancel;  // cancel if the form has been closed
+                    InvokeIfFormIsAlive((MethodInvoker)delegate() {
                         string caption = SFTPPlugin.Instance.StringResource.GetString("SFTPForm.Confirmation");
                         string format = SFTPPlugin.Instance.StringResource.GetString("SFTPForm.AskOverwriteFormat");
                         string message = String.Format(format, localFileFullPath);
@@ -633,7 +638,7 @@ namespace Poderosa.SFTP {
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     ClearLog();
                 });
                 return;
@@ -647,7 +652,7 @@ namespace Poderosa.SFTP {
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     Log(message);
                 });
                 return;
@@ -665,7 +670,7 @@ namespace Poderosa.SFTP {
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     LogOverwrite(message);
                 });
                 return;
@@ -704,7 +709,7 @@ namespace Poderosa.SFTP {
                 return;
 
             if (this.InvokeRequired) {
-                this.Invoke((MethodInvoker)delegate() {
+                InvokeIfFormIsAlive((MethodInvoker)delegate() {
                     UpdateProgressBarCore(targetFile, progress);
                 });
                 return;
@@ -871,6 +876,30 @@ namespace Poderosa.SFTP {
 
         #region Common
 
+        /// <summary>
+        /// Executes the method on the UI thread.
+        /// Does nothing if the form has been closed.
+        /// </summary>
+        /// <remarks>
+        /// The file transfer thread may still be running for a while after the form was closed.
+        /// </remarks>
+        /// <returns>true if the method was executed.</returns>
+        private bool InvokeIfFormIsAlive(MethodInvoker method) {
+            if (_formClosed)
+                return false;
+            try {
+                this.Invoke(method);
+                return true;
+            }
+            catch (ObjectDisposedException) when (_formClosed || this.IsDisposed) {
+                return false;
+            }
+            catch (InvalidOperationException) when (_formClosed || this.IsDisposed) {
+                // the window handle has been destroyed
+                return false;
+            }
+        }
+
         private static string CombineUnixPath(string path1, string path2) {
             return path1.TrimEnd('/') + "/" + path2;
         }
@@ -936,8 +965,15 @@ namespace Poderosa.SFTP {
 
             _formClosed = true;
 
-            if (_sftpThread != null && _sftpThread.IsAlive)
-                _sftpThread.Abort(); // FIXME: we need graceful cancellation
+            if (_sftpThread != null && _sftpThread.IsAlive) {
+                // Request cancellation instead of aborting the thread.
+                // Closing the SFTP client below also stops the operation in the thread.
+                // The thread doesn't update the form after the form was closed. (see InvokeIfFormIsAlive())
+                Cancellation cancellation = _fileTransferCancellation;
+                if (cancellation != null) {
+                    cancellation.Cancel();
+                }
+            }
 
             try {
                 _sftp.Close();

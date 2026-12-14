@@ -127,9 +127,24 @@ namespace Poderosa.Terminal {
         /// <param name="width"><ja>ターミナルの幅</ja><en>Width of terminal.</en></param>
         /// <param name="height"><ja>ターミナルの高さ</ja><en>Height of terminal</en></param>
         public void Resize(int width, int height) {
-            //TODO Transmit()と同様のtry...catch
-            if (_connection.TerminalOutput != null) //keyboard-interactive認証中など、サイズ変更できない局面もある
-                _connection.TerminalOutput.Resize(width, height);
+            ITerminalOutput output = _connection.TerminalOutput;
+            if (output == null) //keyboard-interactive認証中など、サイズ変更できない局面もある
+                return;
+
+            // Note:
+            //  We don't lock _transmitSync here, because TransmitInternal() may wait for the UI thread
+            //  (showing a message box) while holding the lock, and this method is called on the UI thread.
+            try {
+                output.Resize(width, height);
+            }
+            catch (Exception ex) {
+                // The connection may be closed at the same time.
+                // Failure of the resize notification is not fatal, so we don't close the connection here.
+                // If the connection is broken, it will be detected by the reception or the next transmission.
+                if (!_connection.IsClosed) {
+                    RuntimeUtil.SilentReportException(ex);
+                }
+            }
         }
 
         /// <summary>
@@ -201,26 +216,6 @@ namespace Poderosa.Terminal {
             }
         }
 
-        //主にPaste用複数行送信。終了後クローズ
-        /// <summary>
-        /// <ja>
-        /// TextStreamから読み取ったデータを送信します。
-        /// </ja>
-        /// <en>
-        /// Transmit the data read from TextStream.
-        /// </en>
-        /// </summary>
-        /// <param name="reader"><ja>読み取るTextStream</ja><en>Read TextStream</en></param>
-        /// <param name="send_linebreak_last"><ja>最後に改行を付けるかどうかを指定するフラグ。trueのとき、最後に改行が付与されます。</ja><en>Flag that specifies whether to put changing line at the end. Line feed is given at the end at true. </en></param>
-        /// <param name="paste"><ja>貼り付け動作を示すフラグ。</ja><en>Flag that indicates the "paste" action.</en></param>
-        /// <remarks>
-        /// <para>
-        /// <ja>データは現在のエンコード設定により、エンコードされてから送信されます。</ja><en>After it is encoded by a present encode setting, data is transmitted. </en>
-        /// </para>
-        /// <para>
-        /// <ja><paramref name="reader"/>はデータの送信後に閉じられます（Closeメソッドが呼び出されます）。</ja><en>After data is transmitted, <paramref name="reader"/> is closed (The Close method is called). </en>
-        /// </para>
-        /// </remarks>
         /// <summary>
         /// Removes control characters from the pasted text, except TAB.
         /// </summary>
@@ -254,6 +249,26 @@ namespace Poderosa.Terminal {
             return (ch < 0x20 && ch != '\t') || (ch >= 0x80 && ch <= 0x9f);
         }
 
+        //主にPaste用複数行送信。終了後クローズ
+        /// <summary>
+        /// <ja>
+        /// TextStreamから読み取ったデータを送信します。
+        /// </ja>
+        /// <en>
+        /// Transmit the data read from TextStream.
+        /// </en>
+        /// </summary>
+        /// <param name="reader"><ja>読み取るTextStream</ja><en>Read TextStream</en></param>
+        /// <param name="send_linebreak_last"><ja>最後に改行を付けるかどうかを指定するフラグ。trueのとき、最後に改行が付与されます。</ja><en>Flag that specifies whether to put changing line at the end. Line feed is given at the end at true. </en></param>
+        /// <param name="paste"><ja>貼り付け動作を示すフラグ。</ja><en>Flag that indicates the "paste" action.</en></param>
+        /// <remarks>
+        /// <para>
+        /// <ja>データは現在のエンコード設定により、エンコードされてから送信されます。</ja><en>After it is encoded by a present encode setting, data is transmitted. </en>
+        /// </para>
+        /// <para>
+        /// <ja><paramref name="reader"/>はデータの送信後に閉じられます（Closeメソッドが呼び出されます）。</ja><en>After data is transmitted, <paramref name="reader"/> is closed (The Close method is called). </en>
+        /// </para>
+        /// </remarks>
         public void SendTextStream(TextReader reader, bool send_linebreak_last, bool paste) {
             if (paste) {
                 byte[] leadingBytes = _host.GetPasteLeadingBytes();
