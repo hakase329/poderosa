@@ -1,4 +1,4 @@
-4.8.1-cc.4 (Claude Code friendly fork, unreleased)
+4.8.1-cc.4 (Claude Code friendly fork)
 ---------------------------------------------------
     * Fixed: An error might occur when the terminal was resized while the
       connection was being closed.
