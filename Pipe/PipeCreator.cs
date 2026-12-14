@@ -89,6 +89,9 @@ namespace Poderosa.Pipe {
             ref PROCESS_INFORMATION lpProcessInformation
         );
 
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool DestroyIcon(IntPtr hIcon);
+
         [DllImport("shell32.dll", CharSet = CharSet.Auto)]
         private static extern IntPtr SHGetFileInfo(
             [MarshalAs(UnmanagedType.LPTStr)]
@@ -222,17 +225,14 @@ namespace Poderosa.Pipe {
             if (param.ExeFilePath != null) {
                 Image icon = GetExeFileIcon(param.ExeFilePath);
                 if (icon != null) {
-                    Image oldIcon = settings.Icon;
                     settings.BeginUpdate();
                     settings.Icon = icon;
                     settings.EndUpdate();
 
-                    // FIXME:
-                    //   oldIcon may being used to repainting, so we don't dispose it here.
-                    //   I don't know where the icon is disposed...
-                    //   
-                    //if (oldIcon != null)
-                    //    oldIcon.Dispose();
+                    // Note:
+                    //   The old icon is not disposed here, because it may be shared with other settings
+                    //   (e.g. the default icon of the plugin) or may be used for repainting.
+                    //   The new icon is a managed Bitmap, which is released by GC when it is no longer used.
                 }
             }
         }
@@ -592,15 +592,22 @@ namespace Poderosa.Pipe {
                     return null;    // failed
 
                 if (info.hIcon != IntPtr.Zero) {
-                    using (Icon icon = Icon.FromHandle(info.hIcon)) {
-                        Bitmap bmp = new Bitmap(16, 16, PixelFormat.Format32bppArgb);
-                        using (Graphics g = Graphics.FromImage(bmp)) {
-                            if (icon.Width == 16 && icon.Height == 16)
-                                g.DrawIcon(icon, 0, 0);
-                            else
-                                g.DrawIcon(icon, new Rectangle(0, 0, 16, 16));
+                    try {
+                        using (Icon icon = Icon.FromHandle(info.hIcon)) {
+                            Bitmap bmp = new Bitmap(16, 16, PixelFormat.Format32bppArgb);
+                            using (Graphics g = Graphics.FromImage(bmp)) {
+                                if (icon.Width == 16 && icon.Height == 16)
+                                    g.DrawIcon(icon, 0, 0);
+                                else
+                                    g.DrawIcon(icon, new Rectangle(0, 0, 16, 16));
+                            }
+                            return bmp;
                         }
-                        return bmp;
+                    }
+                    finally {
+                        // The icon handle returned by SHGetFileInfo() must be destroyed by the caller.
+                        // (Icon.FromHandle() doesn't take the ownership of the handle.)
+                        DestroyIcon(info.hIcon);
                     }
                 }
             }
