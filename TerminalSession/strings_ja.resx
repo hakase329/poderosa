@@ -388,7 +388,7 @@ New Line</value>
     <value>次の内容を貼り付けます。内容を確認して「貼り付け」を押してください。(編集するときは「編集する」をチェック)</value>
   </data>
   <data name="Form.PastePreviewDialog.Info">
-    <value>{0} 行、{1} 文字   (Ctrl+Enter: 貼り付け / Esc: キャンセル)</value>
+    <value>{0} 行、{1} 文字   ({2}: 貼り付け / Esc: キャンセル)</value>
   </data>
   <data name="Form.PastePreviewDialog._pasteButton">
     <value>貼り付け(&amp;P)</value>

@@ -388,7 +388,7 @@ New Line</value>
     <value>The following text will be pasted. Check it and press "Paste". (Check "Edit" to edit the text.)</value>
   </data>
   <data name="Form.PastePreviewDialog.Info">
-    <value>{0} lines, {1} characters   (Ctrl+Enter: Paste / Esc: Cancel)</value>
+    <value>{0} lines, {1} characters   ({2}: Paste / Esc: Cancel)</value>
   </data>
   <data name="Form.PastePreviewDialog._pasteButton">
     <value>&amp;Paste</value>
