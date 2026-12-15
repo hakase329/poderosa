@@ -99,7 +99,9 @@
     <Compile Include="CygwinLoginDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="ConPty.cs" />
     <Compile Include="CygwinPlugin.cs" />
+    <Compile Include="GitBashPlugin.cs" />
     <Compile Include="LoginDialogBase.cs">
       <SubType>Form</SubType>
     </Compile>

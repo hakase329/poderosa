@@ -11,6 +11,16 @@
       character in the shell. The dialog is shown unless "Pasting text with
       new-line" is "Don't confirm".
 
+    * Added: Git Bash (Git for Windows) can be opened from
+      File > "Open Git Bash" or the toolbar button next to Cygwin.
+      It runs on the Windows pseudo console (ConPTY), so Windows 10
+      version 1809 or later is required. Git for Windows is found from
+      the registry or the default install locations. The encoding is
+      UTF-8 and the terminal type is xterm-256color.
+      Limitations of ConPTY on Windows 10: hyperlinks (OSC 8) are removed,
+      and the synchronized output has no effect. Git Bash may drop the
+      first key input after the window was resized.
+
 4.8.1-cc.4 (Claude Code friendly fork)
 ---------------------------------------------------
     * Fixed: An error might occur when the terminal was resized while the

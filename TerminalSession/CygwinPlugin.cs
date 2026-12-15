@@ -57,6 +57,7 @@ namespace Poderosa.Sessions {
         private ICommandManager _commandManager;
         private CygwinLoginDialogCommand _loginDialogCommand;
         private IPoderosaMenuGroup _cygwinMenuGroup;
+        private readonly List<IPoderosaMenu> _additionalMenus = new List<IPoderosaMenu>();
         private IToolBarComponent _cygwinToolBarComponent;
         private IMacroEngine _macroEngine;
 
@@ -77,10 +78,25 @@ namespace Poderosa.Sessions {
             poderosa.PluginManager.FindExtensionPoint("org.poderosa.core.window.toolbar").RegisterExtension(_cygwinToolBarComponent);
         }
 
+        /// <summary>
+        /// Adds a menu item just below "New Cygwin Connection" in the same menu group.
+        /// </summary>
+        /// <remarks>
+        /// Other menu groups placed next to the Cygwin menu group may come between them,
+        /// so a menu item which should be placed just below Cygwin is added to the same group.
+        /// This method must be called while the plugins are initialized.
+        /// </remarks>
+        public void AddMenuItem(IPoderosaMenu menu) {
+            _additionalMenus.Add(menu);
+        }
+
         private class CygwinMenuGroup : IPoderosaMenuGroup, IPositionDesignation {
             public IPoderosaMenu[] ChildMenus {
                 get {
-                    return new IPoderosaMenu[] { new CygwinMenuItem() };
+                    List<IPoderosaMenu> menus = new List<IPoderosaMenu>();
+                    menus.Add(new CygwinMenuItem());
+                    menus.AddRange(_instance._additionalMenus);
+                    return menus.ToArray();
                 }
             }
 
