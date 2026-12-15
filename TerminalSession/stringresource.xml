@@ -544,4 +544,10 @@ $Id: stringresource.xml,v 1.7 2012/03/14 16:33:38 kzmi Exp $
   <ja>編集する(&amp;E)</ja>
   <en>&amp;Edit</en>
 </record>
+<record name="Form.PastePreviewDialog.UnencodableChars">
+  <ja>現在の文字コードでは送れない文字が含まれています。次の文字は「?」などに置き換えて送られます (シェルでは「?」は任意の1文字を表します):
+{0}</ja>
+  <en>The text contains characters that cannot be sent in the current encoding. They will be replaced with &quot;?&quot; or other characters (&quot;?&quot; matches any character in the shell):
+{0}</en>
+</record>
 </string-resource>

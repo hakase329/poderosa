@@ -61,14 +61,20 @@ namespace Poderosa.Commands {
             ITerminalEmulatorOptions options = TerminalSessionsPlugin.Instance.TerminalEmulatorService.TerminalEmulatorOptions;
             PasteNewLineCharConfirmation confirmation = options.PasteNewLineCharConfirmation;
             if (confirmation != PasteNewLineCharConfirmation.None) {
+                TerminalTransmission transmission = session.TerminalTransmission;
                 // Data will be split by CR, LF, CRLF or Environment.NewLine by TextReader.ReadLine,
                 // So we check the data about CR, LF and Environment.NewLine.
-                if (data.IndexOfAny(new char[] { '\r', '\n' }) >= 0 || data.Contains(Environment.NewLine)) {
+                bool hasNewLine = data.IndexOfAny(new char[] { '\r', '\n' }) >= 0 || data.Contains(Environment.NewLine);
+                // characters that cannot be sent in the current encoding (e.g. U+301C WAVE DASH in Shift_JIS)
+                // are replaced with "?", which may change the meaning of the command.
+                bool hasUnencodableChars = transmission.FindUnencodableChars(data).Count > 0;
+                if (hasNewLine || hasUnencodableChars) {
                     IPoderosaForm form = view.ParentForm;
                     if (form != null) {
-                        if (confirmation == PasteNewLineCharConfirmation.Preview) {
+                        if (confirmation == PasteNewLineCharConfirmation.Preview || hasUnencodableChars) {
                             // show the text to paste. the user can edit it.
-                            string edited = PastePreviewDialog.Show(form.AsForm(), data);
+                            // if the text contains characters that cannot be sent, the warning is shown in the dialog.
+                            string edited = PastePreviewDialog.Show(form.AsForm(), data, transmission.FindUnencodableChars);
                             if (String.IsNullOrEmpty(edited)) {
                                 return CommandResult.Ignored;
                             }

@@ -396,4 +396,8 @@ New Line</value>
   <data name="Form.PastePreviewDialog._editCheckBox">
     <value>&amp;Edit</value>
   </data>
+  <data name="Form.PastePreviewDialog.UnencodableChars" xml:space="preserve">
+    <value>The text contains characters that cannot be sent in the current encoding. They will be replaced with &quot;?&quot; or other characters (&quot;?&quot; matches any character in the shell):
+{0}</value>
+  </data>
 </root>

@@ -15,6 +15,7 @@
 using System;
 using System.Resources;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Diagnostics;
@@ -247,6 +248,48 @@ namespace Poderosa.Terminal {
 
         private static bool IsPasteControlChar(char ch) {
             return (ch < 0x20 && ch != '\t') || (ch >= 0x80 && ch <= 0x9f);
+        }
+
+        /// <summary>
+        /// Finds characters that cannot be converted to the current encoding.
+        /// </summary>
+        /// <remarks>
+        /// Such characters are replaced with a substitute character (e.g. "?") when they are sent.
+        /// </remarks>
+        /// <param name="text">text to check</param>
+        /// <returns>list of the characters (a surrogate pair is returned as one string). empty list if there is no such character.</returns>
+        public IList<string> FindUnencodableChars(string text) {
+            List<string> result = new List<string>();
+            if (String.IsNullOrEmpty(text)) {
+                return result;
+            }
+
+            Encoding baseEncoding = EncodingProfile.Create(_settings.Encoding).Encoding;
+            Encoding encoding = Encoding.GetEncoding(baseEncoding.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ReplacementFallback);
+
+            HashSet<string> checkedChars = new HashSet<string>();
+            for (int i = 0; i < text.Length; i++) {
+                string ch;
+                if (Char.IsHighSurrogate(text[i]) && i + 1 < text.Length && Char.IsLowSurrogate(text[i + 1])) {
+                    ch = text.Substring(i, 2);
+                    i++;
+                }
+                else {
+                    ch = text.Substring(i, 1);
+                }
+
+                if (ch[0] < 0x80 || !checkedChars.Add(ch)) {
+                    continue;   // ASCII, or already checked
+                }
+
+                try {
+                    encoding.GetBytes(ch);
+                }
+                catch (EncoderFallbackException) {
+                    result.Add(ch);
+                }
+            }
+            return result;
         }
 
         //主にPaste用複数行送信。終了後クローズ

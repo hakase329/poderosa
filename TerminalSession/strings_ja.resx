@@ -396,4 +396,8 @@ New Line</value>
   <data name="Form.PastePreviewDialog._editCheckBox">
     <value>編集する(&amp;E)</value>
   </data>
+  <data name="Form.PastePreviewDialog.UnencodableChars" xml:space="preserve">
+    <value>現在の文字コードでは送れない文字が含まれています。次の文字は「?」などに置き換えて送られます (シェルでは「?」は任意の1文字を表します):
+{0}</value>
+  </data>
 </root>

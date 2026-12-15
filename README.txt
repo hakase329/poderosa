@@ -63,6 +63,8 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      「改行を含む貼り付けの確認」で「確認しない」「警告のみ」「貼り付ける内容を確認」から選択
      (確認画面では Enter で貼り付け (編集中は Ctrl+Enter)、Esc でキャンセル。
       誤って書き換えないよう最初は編集できない状態で、「編集する」をチェックすると編集できます)
+     Shift_JIS などの文字コードで送れない文字 (「〜」「–」など) が含まれるときは、
+     改行が無くても確認画面を出して警告します (「?」に置き換えて送られるため)。
 
  - セキュリティの強化
      - プログラムやマクロを実行するショートカットファイル (.gts) を開くときに確認する
@@ -75,6 +77,7 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
  - 不具合の修正
      - SSH でサーバの受信ウィンドウを超えてデータを送っていた問題
      - SSH や Telnet が異常に切断されたとき、理由が表示されなかった問題
+     - Shift_JIS で「髙」「﨑」などの IBM 拡張文字が文字化けしていた問題
 
 詳しくは ChangeLog.txt をご覧ください。
 
@@ -110,6 +113,8 @@ Changes from Poderosa 4.8.1:
  - Option to confirm (and edit) the text to paste when it contains
    a new-line character (like Tera Term)
      Options > Terminal > Copy and Paste
+     The dialog also warns about characters that cannot be sent in the
+     current encoding (e.g. Shift_JIS), even if the text has no new-line.
 
  - Security hardening
      - Confirmation before a shortcut file (.gts) runs a program or a macro
@@ -122,6 +127,7 @@ Changes from Poderosa 4.8.1:
  - Bug fixes
      - SSH2 data was sent beyond the window size of the server
      - The reason was not shown when an SSH or Telnet connection was closed abnormally
+     - IBM extended characters of Shift_JIS were displayed incorrectly
 
  - No default shortcut key is assigned to "Close" (original: Alt+W),
    "Make a horizontal split" (original: Alt+H) and

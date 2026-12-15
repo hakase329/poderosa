@@ -1,3 +1,16 @@
+4.8.1-cc.5 (Claude Code friendly fork, unreleased)
+---------------------------------------------------
+    * Fixed: IBM extended characters of Shift_JIS (CP932), which start with
+      0xFA - 0xFC (e.g. "Taka" (hashigo-daka), "Saki" (tatsu-saki), small
+      roman numerals), were displayed incorrectly.
+
+    * Added: When the text to paste contains characters that cannot be sent
+      in the current encoding (e.g. U+301C WAVE DASH, U+2013 EN DASH or
+      NO-BREAK SPACE in Shift_JIS), the confirmation dialog shows them with
+      a warning. Such characters are replaced with "?", which matches any
+      character in the shell. The dialog is shown unless "Pasting text with
+      new-line" is "Don't confirm".
+
 4.8.1-cc.4 (Claude Code friendly fork)
 ---------------------------------------------------
     * Fixed: An error might occur when the terminal was resized while the
