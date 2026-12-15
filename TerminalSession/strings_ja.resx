@@ -400,4 +400,22 @@ New Line</value>
     <value>現在の文字コードでは送れない文字が含まれています。次の文字は「?」などに置き換えて送られます (シェルでは「?」は任意の1文字を表します):
 {0}</value>
   </data>
+  <data name="Menu.GitBashNewConnection" xml:space="preserve">
+    <value>Git Bash を開く(&amp;G)</value>
+  </data>
+  <data name="Command.GitBash" xml:space="preserve">
+    <value>Git Bash を開く</value>
+  </data>
+  <data name="Message.GitBash.GitNotFound" xml:space="preserve">
+    <value>Git for Windows が見つかりません。
+Git Bash を開くには、Git for Windows をインストールしてください。</value>
+  </data>
+  <data name="Message.GitBash.ConPtyNotSupported" xml:space="preserve">
+    <value>Git Bash を開くには、Windows 10 バージョン 1809 以降が必要です。</value>
+  </data>
+  <data name="Message.GitBash.FailedToStart" xml:space="preserve">
+    <value>Git Bash を起動できませんでした。
+{0}
+{1}</value>
+  </data>
 </root>

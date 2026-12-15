@@ -400,4 +400,22 @@ New Line</value>
     <value>The text contains characters that cannot be sent in the current encoding. They will be replaced with &quot;?&quot; or other characters (&quot;?&quot; matches any character in the shell):
 {0}</value>
   </data>
+  <data name="Menu.GitBashNewConnection" xml:space="preserve">
+    <value>Open &amp;Git Bash</value>
+  </data>
+  <data name="Command.GitBash" xml:space="preserve">
+    <value>Open Git Bash</value>
+  </data>
+  <data name="Message.GitBash.GitNotFound" xml:space="preserve">
+    <value>Git for Windows was not found.
+Install Git for Windows to open Git Bash.</value>
+  </data>
+  <data name="Message.GitBash.ConPtyNotSupported" xml:space="preserve">
+    <value>Windows 10 version 1809 or later is required to open Git Bash.</value>
+  </data>
+  <data name="Message.GitBash.FailedToStart" xml:space="preserve">
+    <value>Failed to start Git Bash.
+{0}
+{1}</value>
+  </data>
 </root>

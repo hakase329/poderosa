@@ -66,6 +66,11 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      Shift_JIS などの文字コードで送れない文字 (「〜」「–」など) が含まれるときは、
      改行が無くても確認画面を出して警告します (「?」に置き換えて送られるため)。
 
+ - Git Bash (Git for Windows) を開く機能
+     ファイル > 「Git Bash を開く」、またはツールバーの Cygwin の隣のボタン
+     (Windows 10 バージョン 1809 以降の疑似コンソール (ConPTY) を使います。
+      文字コードは UTF-8 です。Windows 10 では OSC 8 のリンクは使えません)
+
  - セキュリティの強化
      - プログラムやマクロを実行するショートカットファイル (.gts) を開くときに確認する
      - ショートカットファイルと SOCKS のパスワードを Windows の DPAPI で暗号化して保存する
@@ -115,6 +120,12 @@ Changes from Poderosa 4.8.1:
      Options > Terminal > Copy and Paste
      The dialog also warns about characters that cannot be sent in the
      current encoding (e.g. Shift_JIS), even if the text has no new-line.
+
+ - Opening Git Bash (Git for Windows)
+     File > Open Git Bash, or the toolbar button next to Cygwin
+     (It uses the pseudo console (ConPTY) of Windows 10 version 1809 or
+      later. The encoding is UTF-8. Hyperlinks (OSC 8) are not available
+      on Windows 10.)
 
  - Security hardening
      - Confirmation before a shortcut file (.gts) runs a program or a macro

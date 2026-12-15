@@ -550,4 +550,31 @@ $Id: stringresource.xml,v 1.7 2012/03/14 16:33:38 kzmi Exp $
   <en>The text contains characters that cannot be sent in the current encoding. They will be replaced with &quot;?&quot; or other characters (&quot;?&quot; matches any character in the shell):
 {0}</en>
 </record>
+<!-- GitBashPlugin.cs -->
+<record name="Menu.GitBashNewConnection">
+  <ja>Git Bash を開く(&amp;G)</ja>
+  <en>Open &amp;Git Bash</en>
+</record>
+<record name="Command.GitBash">
+  <ja>Git Bash を開く</ja>
+  <en>Open Git Bash</en>
+</record>
+<record name="Message.GitBash.GitNotFound">
+  <ja>Git for Windows が見つかりません。
+Git Bash を開くには、Git for Windows をインストールしてください。</ja>
+  <en>Git for Windows was not found.
+Install Git for Windows to open Git Bash.</en>
+</record>
+<record name="Message.GitBash.ConPtyNotSupported">
+  <ja>Git Bash を開くには、Windows 10 バージョン 1809 以降が必要です。</ja>
+  <en>Windows 10 version 1809 or later is required to open Git Bash.</en>
+</record>
+<record name="Message.GitBash.FailedToStart">
+  <ja>Git Bash を起動できませんでした。
+{0}
+{1}</ja>
+  <en>Failed to start Git Bash.
+{0}
+{1}</en>
+</record>
 </string-resource>
