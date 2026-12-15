@@ -317,7 +317,13 @@ namespace Poderosa.Terminal {
                 // 0x81 - 0x9F : 1st byte of the double-byte characters
                 // 0xA1 - 0xDF : half-width katakana
                 // 0xE0 - 0xEF : 1st byte of the double-byte characters
-                return b >= 0x81 && b <= 0xEF;
+                // 0xFA - 0xFC : 1st byte of the IBM extended characters of Windows (CP932)
+                //               (e.g. U+9AD9 "Taka" (hashigo-daka), U+FA11 "Saki" (tatsu-saki))
+                // Note:
+                //  0xF0 - 0xF9 (user-defined characters) are not included, because they are mapped to
+                //  the private use area and displayed as single-width characters.
+                //  Treating each byte as a character keeps the display width (2 columns) as before.
+                return (b >= 0x81 && b <= 0xEF) || (b >= 0xFA && b <= 0xFC);
             }
             protected override bool IsIgnoreableChar(char[] charBuff, int len) {
                 return false;
