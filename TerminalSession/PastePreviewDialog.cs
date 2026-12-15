@@ -13,7 +13,9 @@
 // limitations under the License.
 
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
@@ -31,7 +33,13 @@ namespace Poderosa.Commands {
         // the size is kept while Poderosa is running
         private static Size _lastSize = new Size(640, 420);
 
+        // max number of the characters shown in the warning
+        private const int MAX_UNENCODABLE_CHARS_TO_SHOW = 10;
+
+        private readonly Func<string, IList<string>> _findUnencodableChars;
+
         private readonly Label _messageLabel;
+        private readonly Label _warningLabel;
         private readonly EofMarkTextBox _textBox;
         private readonly CheckBox _editCheckBox;
         private readonly Label _infoLabel;
@@ -43,9 +51,10 @@ namespace Poderosa.Commands {
         /// </summary>
         /// <param name="owner">owner window</param>
         /// <param name="text">text to paste</param>
+        /// <param name="findUnencodableChars">function to find characters that cannot be sent in the current encoding. (may be null)</param>
         /// <returns>the text to paste (may be edited by the user), or null if cancelled.</returns>
-        public static string Show(IWin32Window owner, string text) {
-            using (PastePreviewDialog dlg = new PastePreviewDialog(text)) {
+        public static string Show(IWin32Window owner, string text, Func<string, IList<string>> findUnencodableChars) {
+            using (PastePreviewDialog dlg = new PastePreviewDialog(text, findUnencodableChars)) {
                 // use the same icon as the Poderosa window
                 Form ownerForm = owner as Form;
                 if (ownerForm != null && ownerForm.Icon != null) {
@@ -63,8 +72,9 @@ namespace Poderosa.Commands {
             }
         }
 
-        private PastePreviewDialog(string text) {
+        private PastePreviewDialog(string text, Func<string, IList<string>> findUnencodableChars) {
             StringResource sr = TEnv.Strings;
+            _findUnencodableChars = findUnencodableChars;
 
             this.SuspendLayout();
 
@@ -85,6 +95,16 @@ namespace Poderosa.Commands {
             _messageLabel.Height = 28;
             _messageLabel.Padding = new Padding(8, 8, 8, 0);
             _messageLabel.Text = sr.GetString("Form.PastePreviewDialog.Message");
+
+            // warning about the characters that cannot be sent in the current encoding
+            _warningLabel = new Label();
+            _warningLabel.AutoSize = false;
+            _warningLabel.AutoEllipsis = true;
+            _warningLabel.Dock = DockStyle.Top;
+            _warningLabel.Height = 40;
+            _warningLabel.Padding = new Padding(8, 4, 8, 0);
+            _warningLabel.ForeColor = Color.Firebrick;
+            _warningLabel.Visible = false;
 
             _textBox = new EofMarkTextBox();
             _textBox.Multiline = true;
@@ -161,6 +181,7 @@ namespace Poderosa.Commands {
             // the order of adding is important for docking
             this.Controls.Add(textPanel);
             this.Controls.Add(buttonPanel);
+            this.Controls.Add(_warningLabel);
             this.Controls.Add(_messageLabel);
 
             // Enter pastes the text, except while editing. (Ctrl+Enter always pastes the text.)
@@ -198,6 +219,34 @@ namespace Poderosa.Commands {
             string pasteKey = (_editCheckBox != null && _editCheckBox.Checked) ? "Ctrl+Enter" : "Enter";
             _infoLabel.Text = String.Format(TEnv.Strings.GetString("Form.PastePreviewDialog.Info"), lines, chars, pasteKey);
             _pasteButton.Enabled = text.Length > 0;
+            UpdateWarning(text);
+        }
+
+        private void UpdateWarning(string text) {
+            IList<string> unencodableChars = (_findUnencodableChars != null) ? _findUnencodableChars(text) : null;
+            if (unencodableChars == null || unencodableChars.Count == 0) {
+                _warningLabel.Visible = false;
+                return;
+            }
+
+            string charList = String.Join("  ", unencodableChars.Take(MAX_UNENCODABLE_CHARS_TO_SHOW).Select(DescribeChar));
+            if (unencodableChars.Count > MAX_UNENCODABLE_CHARS_TO_SHOW) {
+                charList += "  ...";
+            }
+            _warningLabel.Text = String.Format(TEnv.Strings.GetString("Form.PastePreviewDialog.UnencodableChars"), charList);
+            _warningLabel.Visible = true;
+        }
+
+        // shows a character with its code point. e.g. "〜(U+301C)"
+        private static string DescribeChar(string ch) {
+            // Note: a lone surrogate cannot be converted by Char.ConvertToUtf32()
+            int codePoint = (ch.Length == 2) ? Char.ConvertToUtf32(ch[0], ch[1]) : (int)ch[0];
+            string code = "U+" + codePoint.ToString("X4");
+            // invisible characters (e.g. NO-BREAK SPACE) are shown only by the code point
+            if (ch.Length == 1 && (Char.IsWhiteSpace(ch[0]) || Char.IsControl(ch[0]) || Char.IsSurrogate(ch[0]) || Char.GetUnicodeCategory(ch[0]) == System.Globalization.UnicodeCategory.Format)) {
+                return code;
+            }
+            return ch + "(" + code + ")";
         }
 
         /// <summary>
