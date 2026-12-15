@@ -3,7 +3,7 @@ Poderosa (Claude Code friendly fork)
 This is an UNOFFICIAL fork of Poderosa, based on Poderosa 4.8.1.
 It fixes some points that are needed to use Claude Code comfortably.
 
-  Fork version : 4.8.1-cc.4
+  Fork version : 4.8.1-cc.5
   Repository   : https://github.com/hakase329/poderosa
   Original     : https://github.com/poderosaproject/poderosa
 
