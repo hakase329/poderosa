@@ -1,4 +1,4 @@
-4.8.1-cc.5 (Claude Code friendly fork, unreleased)
+4.8.1-cc.5 (Claude Code friendly fork)
 ---------------------------------------------------
     * Fixed: IBM extended characters of Shift_JIS (CP932), which start with
       0xFA - 0xFC (e.g. "Taka" (hashigo-daka), "Saki" (tatsu-saki), small
