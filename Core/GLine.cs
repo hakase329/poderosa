@@ -1547,6 +1547,9 @@ namespace Poderosa.Document {
                     // font fallback is supported only in the normal (single width, single height) line
                     bool fontFallbackEnabled = prof.EnableFontFallback && lineRenderingType == LineRenderingType.Normal;
 
+                    // block elements are drawn as rectangles, except in the double-height line
+                    bool drawBlockElements = !IsDoubleHeight;
+
                     Color foreColor;
                     Color backColor;
                     prof.DetermineColors(attr, color24, caret, baseBackColor, out backColor, out foreColor);
@@ -1566,14 +1569,26 @@ namespace Poderosa.Document {
                         sbyte[] fontIndexBuf = fontFallbackEnabled ? GetInternalTemporaryFontIndexBuffer((cellEnd - cellStart) * 2) : null;
                         bool useFallbackFont = false;
 
+                        // block elements in this segment (code point, left, right)
+                        List<BlockElementPosition> blockElements = null;
+
                         float curPosF = fx1;
                         int prevPos = (int)curPosF;
                         int cellIndex = cellStart;
                         while (cellIndex < cellEnd) {
                             GChar ch = NulToSpace(_cell[cellIndex].Char);
-                            int addedChars = ch.WriteTo(tmpCharBuf, tmpCharBufLen);
+                            bool isBlockElement = drawBlockElements && BlockElements.IsBlockElement(ch.CodePoint);
+                            int addedChars;
+                            if (isBlockElement) {
+                                // draw a space instead, and fill rectangles later
+                                tmpCharBuf[tmpCharBufLen] = ' ';
+                                addedChars = 1;
+                            }
+                            else {
+                                addedChars = ch.WriteTo(tmpCharBuf, tmpCharBufLen);
+                            }
                             if (fontIndexBuf != null) {
-                                sbyte fontIndex = FindFontIndex(hdc, prof, fontHandle, attr, ch.CodePoint);
+                                sbyte fontIndex = isBlockElement ? (sbyte)-1 : FindFontIndex(hdc, prof, fontHandle, attr, ch.CodePoint);
                                 if (fontIndex >= 0) {
                                     useFallbackFont = true;
                                 }
@@ -1597,6 +1612,12 @@ namespace Poderosa.Document {
                                 curPosF += pitch;
                             }
                             int nextPos = (int)curPosF;
+                            if (isBlockElement) {
+                                if (blockElements == null) {
+                                    blockElements = new List<BlockElementPosition>();
+                                }
+                                blockElements.Add(new BlockElementPosition(ch.CodePoint, prevPos, nextPos));
+                            }
                             dxBuf[dxBufIndex++] = nextPos - prevPos;
                             while (--addedChars > 0) {
                                 dxBuf[dxBufIndex++] = 0;
@@ -1628,6 +1649,10 @@ namespace Poderosa.Document {
                                     Win32.ExtTextOut(hdc, rect.left, rect.top + textYOffset, etoOpts, &rect, p, tmpCharBufLen, pDx);
                                 }
                             }
+                        }
+
+                        if (blockElements != null) {
+                            DrawBlockElements(hdc, blockElements, rect.top, rect.bottom, foreColor, (backColor.A != 0) ? backColor : baseBackColor);
                         }
 
                         if (attr.Has(underlineFlag)) {
@@ -1738,6 +1763,46 @@ namespace Poderosa.Document {
         /// <returns>a character</returns>
         private GChar NulToSpace(GChar ch) {
             return (ch.CodePoint == 0) ? GChar.ASCII_SPACE : ch;
+        }
+
+        /// <summary>
+        /// Position of the block element to draw
+        /// </summary>
+        private struct BlockElementPosition {
+            public readonly uint CodePoint;
+            public readonly int Left;
+            public readonly int Right;
+
+            public BlockElementPosition(uint codePoint, int left, int right) {
+                CodePoint = codePoint;
+                Left = left;
+                Right = right;
+            }
+        }
+
+        /// <summary>
+        /// Draws block elements as rectangles.
+        /// </summary>
+        private static void DrawBlockElements(IntPtr hdc, List<BlockElementPosition> blockElements, int top, int bottom, Color foreColor, Color backColor) {
+            foreach (BlockElementPosition pos in blockElements) {
+                Rectangle[] rects;
+                float shade;
+                Rectangle cell = Rectangle.FromLTRB(pos.Left, top, pos.Right, bottom);
+                if (!BlockElements.GetRectangles(pos.CodePoint, cell, out rects, out shade)) {
+                    continue;
+                }
+                Color color = BlockElements.Blend(foreColor, backColor, shade);
+                IntPtr brush = Win32.CreateSolidBrush(DrawUtil.ToCOLORREF(color));
+                try {
+                    foreach (Rectangle r in rects) {
+                        Win32.RECT rect = new Win32.RECT(r.Left, r.Top, r.Right, r.Bottom);
+                        Win32.FillRect(hdc, ref rect, brush);
+                    }
+                }
+                finally {
+                    Win32.DeleteObject(brush);
+                }
+            }
         }
 
         /// <summary>

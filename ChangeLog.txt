@@ -1,3 +1,11 @@
+4.8.1-cc.6 (Claude Code friendly fork, unreleased)
+---------------------------------------------------
+    * Changed: Block elements (U+2580 - U+259F, e.g. full block, half
+      blocks, quadrants and shades) are drawn as rectangles that fill the
+      character cell, instead of the glyphs of the font. Block-character
+      art (e.g. the logo of Claude Code) is displayed without gaps between
+      the lines, like other terminals.
+
 4.8.1-cc.5 (Claude Code friendly fork)
 ---------------------------------------------------
     * Fixed: IBM extended characters of Shift_JIS (CP932), which start with

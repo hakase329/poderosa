@@ -50,6 +50,11 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      Ctrl を押しながらクリックすると開きます (http と https のみ)。
      通常のクリックやドラッグは、これまでどおり文字の選択になります。
 
+ - ブロック文字 (U+2580〜U+259F の「█」「▀」「▐」「▛」「░」など) を、
+   フォントの文字ではなく文字の枠いっぱいの四角形で描画
+     ブロック文字で描いた絵 (Claude Code のロゴなど) が、
+     行の間にすき間なく表示されます。
+
  - 画面の同期更新 (DEC プライベートモード 2026) に対応
      ESC [ ? 2026 h から ESC [ ? 2026 l までの間は画面の再描画を保留し、
      まとめて描画します (200ms を過ぎたら強制的に描画します)
@@ -111,6 +116,9 @@ Changes from Poderosa 4.8.1:
  - Hyperlinks by OSC 8
      The link is underlined and its URL is shown in the status bar
      on mouse hover. Ctrl+click opens it (http and https only).
+
+ - Block elements (U+2580 - U+259F) are drawn as rectangles that fill
+   the character cell, so block-character art is displayed without gaps.
 
  - Synchronized output (DEC private mode 2026)
      Redrawing is suspended while the mode is set (up to 200 ms).
