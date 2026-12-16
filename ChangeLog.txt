@@ -1,4 +1,4 @@
-4.8.1-cc.6 (Claude Code friendly fork, unreleased)
+4.8.1-cc.6 (Claude Code friendly fork)
 ---------------------------------------------------
     * Changed: Block elements (U+2580 - U+259F, e.g. full block, half
       blocks, quadrants and shades) are drawn as rectangles that fill the
