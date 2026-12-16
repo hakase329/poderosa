@@ -236,6 +236,9 @@
   <data name="Form.OptionDialog._caretSpecifyColor">
     <value>色を指定する(&amp;C)</value>
   </data>
+  <data name="Form.OptionDialog._combineEmojiSequence">
+    <value>結合された絵文字 (ZWJ シーケンスなど) を全角1文字として扱う</value>
+  </data>
   <data name="Form.OptionDialog._caretBlink">
     <value>点滅させる(&amp;K)</value>
   </data>

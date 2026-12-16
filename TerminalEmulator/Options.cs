@@ -298,6 +298,15 @@ namespace Poderosa.Terminal {
         }
 
         /// <summary>
+        /// <ja>結合された絵文字 (ZWJ シーケンス、肌の色の修飾、異体字セレクタ U+FE0F 付き) を全角1文字として扱うかどうか</ja>
+        /// <en>Setting whether combined emoji (ZWJ sequence, skin tone modifier, variation selector U+FE0F) is treated as one wide character</en>
+        /// </summary>
+        bool CombineEmojiSequence {
+            get;
+            set;
+        }
+
+        /// <summary>
         /// <ja>DECRQCRA (矩形領域のチェックサム要求) に応答するかどうか。画面の内容を読み取られるため、初期値は無効。</ja>
         /// <en>Setting whether DECRQCRA (request checksum of rectangular area) is responded. Disabled by default because the screen content can be read by it.</en>
         /// </summary>
@@ -399,6 +408,7 @@ namespace Poderosa.Terminal {
         private IBoolPreferenceItem _alertOnPasteNewLineChar;
         private IBoolPreferenceItem _previewOnPasteNewLineChar;
         private IBoolPreferenceItem _allowOSC52ClipboardWrite;
+        private IBoolPreferenceItem _combineEmojiSequence;
         private IBoolPreferenceItem _allowChecksumRectRequest;
         private IBoolPreferenceItem _allowWindowTitleReport;
 
@@ -478,6 +488,7 @@ namespace Poderosa.Terminal {
             _alertOnPasteNewLineChar = builder.DefineBoolValue(_folder, "alertOnPasteNewLineChar", true, null);
             _previewOnPasteNewLineChar = builder.DefineBoolValue(_folder, "previewOnPasteNewLineChar", false, null);
             _allowOSC52ClipboardWrite = builder.DefineBoolValue(_folder, "allowOSC52ClipboardWrite", false, null);
+            _combineEmojiSequence = builder.DefineBoolValue(_folder, "combineEmojiSequence", true, null);
             _allowChecksumRectRequest = builder.DefineBoolValue(_folder, "allowChecksumRectRequest", false, null);
             _allowWindowTitleReport = builder.DefineBoolValue(_folder, "allowWindowTitleReport", false, null);
 
@@ -545,6 +556,7 @@ namespace Poderosa.Terminal {
             _alertOnPasteNewLineChar = ConvertItem(src._alertOnPasteNewLineChar);
             _previewOnPasteNewLineChar = ConvertItem(src._previewOnPasteNewLineChar);
             _allowOSC52ClipboardWrite = ConvertItem(src._allowOSC52ClipboardWrite);
+            _combineEmojiSequence = ConvertItem(src._combineEmojiSequence);
             _allowChecksumRectRequest = ConvertItem(src._allowChecksumRectRequest);
             _allowWindowTitleReport = ConvertItem(src._allowWindowTitleReport);
 
@@ -952,6 +964,15 @@ namespace Poderosa.Terminal {
             }
             set {
                 _allowOSC52ClipboardWrite.Value = value;
+            }
+        }
+
+        public bool CombineEmojiSequence {
+            get {
+                return _combineEmojiSequence.Value;
+            }
+            set {
+                _combineEmojiSequence.Value = value;
             }
         }
 
