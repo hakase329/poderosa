@@ -57,6 +57,7 @@ namespace Poderosa.Forms {
         private Label _caretColorLabel;
         private ColorButton _caretColorBox;
         private CheckBox _caretBlink;
+        private CheckBox _combineEmojiSequence;
         private System.Windows.Forms.NumericUpDown _lineSpacingBox;
         private System.Windows.Forms.Label _lineSpacingLabel;
         private CheckBox _darkenEsColorForBackground;
@@ -92,6 +93,7 @@ namespace Poderosa.Forms {
             this._caretSpecifyColor = new System.Windows.Forms.CheckBox();
             this._caretColorBox = new Poderosa.UI.ColorButton();
             this._caretBlink = new System.Windows.Forms.CheckBox();
+            this._combineEmojiSequence = new System.Windows.Forms.CheckBox();
             this._caretColorLabel = new System.Windows.Forms.Label();
             this._colorFontGroup.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this._lineSpacingBox)).BeginInit();
@@ -351,9 +353,18 @@ namespace Poderosa.Forms {
             this._caretColorLabel.Size = new System.Drawing.Size(100, 23);
             this._caretColorLabel.TabIndex = 0;
             // 
+            // _combineEmojiSequence
+            // 
+            this._combineEmojiSequence.FlatStyle = System.Windows.Forms.FlatStyle.System;
+            this._combineEmojiSequence.Location = new System.Drawing.Point(17, 300);
+            this._combineEmojiSequence.Name = "_combineEmojiSequence";
+            this._combineEmojiSequence.Size = new System.Drawing.Size(408, 20);
+            this._combineEmojiSequence.TabIndex = 2;
+            // 
             // DisplayOptionPanel
             // 
             this.BackColor = System.Drawing.SystemColors.Window;
+            this.Controls.Add(this._combineEmojiSequence);
             this.Controls.Add(this._caretGroup);
             this.Controls.Add(this._colorFontGroup);
             this.Name = "DisplayOptionPanel";
@@ -382,6 +393,7 @@ namespace Poderosa.Forms {
             this._caretSpecifyColor.Text = sr.GetString("Form.OptionDialog._caretSpecifyColor");
             this._caretColorLabel.Text = sr.GetString("Form.OptionDialog._caretColorLabel");
             this._caretBlink.Text = sr.GetString("Form.OptionDialog._caretBlink");
+            this._combineEmojiSequence.Text = sr.GetString("Form.OptionDialog._combineEmojiSequence");
             this._lineSpacingLabel.Text = sr.GetString("Form.OptionDialog._lineSpacingLabel");
             this._pixelsLabel.Text = sr.GetString("Form.OptionDialog._pixelsLabel");
 
@@ -403,6 +415,7 @@ namespace Poderosa.Forms {
             _caretStyleBox.SelectedItem = options.CaretType;    // select ListItem<T> by T 
             _caretSpecifyColor.Checked = !options.CaretColor.IsEmpty;
             _caretBlink.Checked = options.CaretBlink;
+            _combineEmojiSequence.Checked = options.CombineEmojiSequence;
             _caretColorBox.SelectedColor = options.CaretColor;
 
             _ESColorSet = options.EscapeSequenceColorSet;
@@ -438,6 +451,7 @@ namespace Poderosa.Forms {
                 options.CaretColor = _caretSpecifyColor.Checked ? _caretColorBox.SelectedColor : Color.Empty;
                 options.CaretType = ((ListItem<CaretType>)_caretStyleBox.SelectedItem).Value;
                 options.CaretBlink = _caretBlink.Checked;
+                options.CombineEmojiSequence = _combineEmojiSequence.Checked;
                 options.EscapeSequenceColorSet = _ESColorSet;
 
                 options.UseClearType = _useClearType;

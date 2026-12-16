@@ -238,6 +238,9 @@
   <data name="Form.OptionDialog._caretSpecifyColor">
     <value>Specify &amp;color</value>
   </data>
+  <data name="Form.OptionDialog._combineEmojiSequence">
+    <value>Treat combined emoji (e.g. ZWJ sequences) as one wide character</value>
+  </data>
   <data name="Form.OptionDialog._caretBlink">
     <value>Blin&amp;k</value>
   </data>

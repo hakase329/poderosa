@@ -55,6 +55,15 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      ブロック文字で描いた絵 (Claude Code のロゴなど) が、
      行の間にすき間なく表示されます。
 
+ - 結合された絵文字 (🧑‍💻 などの ZWJ シーケンス、肌の色の指定、
+   U+FE0F 付きの ❤️ など) を全角1文字として扱う (初期状態で有効)
+     オプション > 表示
+     「結合された絵文字 (ZWJ シーケンスなど) を全角1文字として扱う」
+     Windows Terminal や Claude Code と同じ幅になります。画面には先頭の
+     絵文字だけを表示しますが、コピーすると元の絵文字になります。
+     bash や vim などでこれらの絵文字を編集したときにカーソルの位置が
+     ずれる場合は、オフにしてください。
+
  - 画面の同期更新 (DEC プライベートモード 2026) に対応
      ESC [ ? 2026 h から ESC [ ? 2026 l までの間は画面の再描画を保留し、
      まとめて描画します (200ms を過ぎたら強制的に描画します)
@@ -120,6 +129,11 @@ Changes from Poderosa 4.8.1:
  - Block elements (U+2580 - U+259F) are drawn as rectangles that fill
    the character cell, so block-character art is displayed without gaps.
 
+ - Combined emoji (ZWJ sequences, skin tones, emoji with U+FE0F) are
+   treated as one wide character, like Windows Terminal and Claude Code
+     Options > Display (on by default)
+     Only the first emoji is displayed, but the whole sequence is copied.
+
  - Synchronized output (DEC private mode 2026)
      Redrawing is suspended while the mode is set (up to 200 ms).
 
@@ -153,7 +167,7 @@ Changes from Poderosa 4.8.1:
    "Make a vertical split" (original: Alt+J) to avoid executing them
    by mistake. They can be assigned in Options > Command > Window.
 
-All of the new options are off by default.
+All of the new options are off by default, except the combined emoji.
 Hyperlinks (OSC 8) and the synchronized output are always supported.
 See ChangeLog.txt for details.
 

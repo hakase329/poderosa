@@ -6,6 +6,17 @@
       art (e.g. the logo of Claude Code) is displayed without gaps between
       the lines, like other terminals.
 
+    * Added: Combined emoji are treated as one wide character, like modern
+      terminals (e.g. Windows Terminal) and applications (e.g. Claude Code)
+      do: emoji ZWJ sequences (e.g. U+1F9D1 U+200D U+1F4BB), emoji
+      modifiers (skin tones) and emoji with U+FE0F (e.g. U+2764 U+FE0F).
+      Only the first emoji is displayed, because combined glyphs cannot be
+      drawn with GDI, but the whole sequence is copied.
+      Options > Display > "Treat combined emoji (e.g. ZWJ sequences) as one
+      wide character" (on by default). Turn it off if the cursor position
+      gets wrong in applications counting the width by wcwidth() (e.g.
+      bash, tcsh, vim) when such emoji are edited.
+
 4.8.1-cc.5 (Claude Code friendly fork)
 ---------------------------------------------------
     * Fixed: IBM extended characters of Shift_JIS (CP932), which start with

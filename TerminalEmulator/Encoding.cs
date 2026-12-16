@@ -418,8 +418,10 @@ namespace Poderosa.Terminal {
                         case '\uFE0C':  // Variation Selector
                         case '\uFE0D':  // Variation Selector
                         case '\uFE0E':  // Variation Selector
-                        case '\uFE0F':  // Variation Selector
                             return true;
+                        // Note: U+FE0F (emoji presentation selector) is passed to the terminal.
+                        //       it is used for treating the emoji as a wide-width character.
+                        //       the terminal drops it if it is not used.
                     }
                 }
                 else {

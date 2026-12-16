@@ -31,6 +31,7 @@ namespace Poderosa.Document {
     [Flags]
     internal enum GCharFlags : uint {
         None = 0u,
+        Cluster = 1u << 28,
         RightHalf = 1u << 29,
         CJK = UnicodeCharFlags.CJK,
         WideWidth = UnicodeCharFlags.WideWidth,
@@ -41,7 +42,9 @@ namespace Poderosa.Document {
     /// </summary>
     internal struct GChar {
         // bit 0..20 : Unicode Code Point (copied from UnicodeChar)
+        //            or ID of the combined character sequence (if bit 28 is set)
         //
+        // bit 28 : Right half of a combined character sequence (see GraphemeClusterTable)
         // bit 29 : Right half of a wide-width character
         // bit 30 : CJK (copied from UnicodeChar)
         // bit 31 : wide width (copied from UnicodeChar)
@@ -122,8 +125,39 @@ namespace Poderosa.Document {
         /// Constructor
         /// </summary>
         /// <param name="ch">Unicode character</param>
+        /// <summary>
+        /// Whether this is the right half of a combined character sequence.
+        /// </summary>
+        public bool IsClusterRightHalf {
+            get {
+                const uint mask = (uint)(GCharFlags.WideWidth | GCharFlags.RightHalf | GCharFlags.Cluster);
+                return (_bits & mask) == mask;
+            }
+        }
+
+        /// <summary>
+        /// ID of the combined character sequence. (valid only if <see cref="IsClusterRightHalf"/> is true)
+        /// </summary>
+        public int ClusterId {
+            get {
+                return (int)(_bits & CodePointMask);
+            }
+        }
+
         public GChar(UnicodeChar ch) {
             this._bits = ch.RawData & UnicodeCharMask;
+        }
+
+        /// <summary>
+        /// Creates the right half of a combined character sequence.
+        /// </summary>
+        /// <param name="leftHalf">left half of the wide-width character</param>
+        /// <param name="clusterId">ID of the sequence in <see cref="GraphemeClusterTable"/></param>
+        public static GChar CreateClusterRightHalf(GChar leftHalf, int clusterId) {
+            return new GChar(
+                (leftHalf._bits & (uint)GCharFlags.CJK)
+                | (uint)(GCharFlags.WideWidth | GCharFlags.RightHalf | GCharFlags.Cluster)
+                | ((uint)clusterId & CodePointMask));
         }
 
         /// <summary>
@@ -1976,6 +2010,21 @@ namespace Poderosa.Document {
                 if (ch.IsRightHalf) {
                     continue;
                 }
+                if (ch.IsLeftHalf && i + 1 < _cell.Length && _cell[i + 1].Char.IsClusterRightHalf) {
+                    // combined character sequence
+                    string cluster = GraphemeClusterTable.Get(_cell[i + 1].Char.ClusterId);
+                    if (cluster != null) {
+                        int minLen = tempIndex + cluster.Length + (end - i) * 2;
+                        if (temp.Length < minLen) {
+                            char[] newTemp = new char[minLen];
+                            Array.Copy(temp, newTemp, tempIndex);
+                            temp = newTemp;
+                        }
+                        cluster.CopyTo(0, temp, tempIndex, cluster.Length);
+                        tempIndex += cluster.Length;
+                        continue;
+                    }
+                }
                 ch = NulToSpace(ch);
                 tempIndex += ch.WriteTo(temp, tempIndex);
             }
@@ -2250,6 +2299,58 @@ namespace Poderosa.Document {
             FixRightHalfOfWideWidthCharacter(index);
 
             return index;
+        }
+
+        /// <summary>
+        /// Makes the character at the specified position a combined character sequence.
+        /// </summary>
+        /// <remarks>
+        /// <para>The character at the specified position is displayed as it is,
+        /// and the whole sequence is kept for copying the text.</para>
+        /// <para>If the character is a narrow character and <paramref name="widen"/> is true,
+        /// the character is changed to a wide-width character, and the next cell is overwritten.</para>
+        /// </remarks>
+        /// <param name="index">position of the first character of the sequence</param>
+        /// <param name="cluster">whole sequence</param>
+        /// <param name="widen">true if a narrow character should be changed to a wide-width character</param>
+        /// <returns>true if the character is a wide-width character now</returns>
+        public bool SetCluster(int index, string cluster, bool widen) {
+            if (index < 0 || index >= _cell.Length) {
+                return false;
+            }
+
+            GChar ch = _cell[index].Char;
+            if (ch.IsRightHalf) {
+                return false;
+            }
+
+            int clusterId = GraphemeClusterTable.Register(cluster);
+
+            if (ch.IsWideWidth) {
+                if (index + 1 < _cell.Length && _cell[index + 1].Char.IsRightHalf) {
+                    GChar rightHalf = (clusterId != 0) ? GChar.CreateClusterRightHalf(ch, clusterId) : ch + GCharFlags.RightHalf;
+                    _cell[index + 1].Set(rightHalf, _cell[index + 1].Attr);
+                    _dirty[index + 1] = 1;
+                }
+                return true;
+            }
+
+            if (!widen) {
+                return false;
+            }
+
+            ExpandBuffer(index + 2);
+
+            GChar leftHalf = ch + GCharFlags.WideWidth;
+            GAttr attr = _cell[index].Attr;
+            _cell[index].Set(leftHalf, attr);
+            _dirty[index] = 1;
+            _cell[index + 1].Set((clusterId != 0) ? GChar.CreateClusterRightHalf(leftHalf, clusterId) : leftHalf + GCharFlags.RightHalf, attr);
+            _color24[index + 1] = _color24[index];
+            _dirty[index + 1] = 1;
+
+            FixRightHalfOfWideWidthCharacter(index + 2);
+            return true;
         }
 
         /// <summary>

@@ -225,6 +225,13 @@ namespace Poderosa.Terminal {
         private IModalCharacterTask _currentCharacterTask = null;
 
         private UnicodeChar? _prevNormalChar = null;
+
+        // combined character sequence (emoji ZWJ sequence etc.) being received
+        private int _clusterColumn = -1;    // column of the first character of the sequence, or -1
+        private bool _clusterIsWide = false;    // whether the first character is displayed as a wide-width character
+        private bool _clusterJoinerPending = false; // whether the last character was ZWJ
+        private readonly StringBuilder _clusterText = new StringBuilder();
+        private int _lastPutColumn = -1;    // column of the last character put by ProcessNormalUnicodeChar2(), or -1
         private bool _wrapAroundMode = true;
         private bool _reverseVideo = false;
         private TabStops _tabStops = new TabStops();
@@ -309,6 +316,7 @@ namespace Poderosa.Terminal {
             _tabStops.Initialize();
             _savedDecModes.Clear();
             _prevNormalChar = null;
+            ResetCluster();
             _wrapAroundMode = true;
             _reverseVideo = false;
             _bracketedPasteMode = false;
@@ -332,6 +340,7 @@ namespace Poderosa.Terminal {
 
         protected override void SoftResetInternal() { // called from the base class
             _prevNormalChar = null;
+            ResetCluster();
             _wrapAroundMode = true;
             _insertMode = false;
             _originRelative = false;
@@ -366,6 +375,7 @@ namespace Poderosa.Terminal {
         public override void ProcessChar(char ch) {
             if (ch == ControlCode.NUL) {
                 _prevNormalChar = null;
+                ResetCluster();
                 return;
             }
 
@@ -380,6 +390,11 @@ namespace Poderosa.Terminal {
             else if (!_escapeSequenceEngine.IsEscapeSequenceReading) {
                 // escape sequence has been processed
                 _prevNormalChar = null;
+                ResetCluster();
+            }
+            else {
+                // reading escape sequence
+                ResetCluster();
             }
         }
 
@@ -606,17 +621,156 @@ namespace Poderosa.Terminal {
 
             UnicodeChar unicodeChar;
             if (!base.UnicodeCharConverter.Feed(ch, out unicodeChar)) {
+                // Note: the combined character sequence is kept while a surrogate pair is being received
                 _prevNormalChar = null;
                 return;
             }
+
+            if (_clusterColumn >= 0 && TryJoinCluster(unicodeChar)) {
+                _prevNormalChar = null;
+                return;
+            }
+
+            ResetCluster();
+
             if (unicodeChar.IsZeroWidth) {
                 _prevNormalChar = null;
                 return; // drop
             }
 
+            _lastPutColumn = -1;
             ProcessNormalUnicodeChar(unicodeChar);
 
+            if (_lastPutColumn >= 0 && GEnv.Options.CombineEmojiSequence) {
+                // this character may be the first character of a combined character sequence
+                _clusterColumn = _lastPutColumn;
+                _clusterIsWide = unicodeChar.IsWideWidth;
+                _clusterText.Append(Char.ConvertFromUtf32((int)unicodeChar.CodePoint));
+            }
+
             _prevNormalChar = (unicodeChar.CodePoint >= 0x20) ? unicodeChar : (UnicodeChar?)null;
+        }
+
+        private void ResetCluster() {
+            _clusterColumn = -1;
+            _clusterIsWide = false;
+            _clusterJoinerPending = false;
+            _clusterText.Clear();
+        }
+
+        /// <summary>
+        /// Joins the character to the combined character sequence being received.
+        /// </summary>
+        /// <remarks>
+        /// <para>The following sequences are displayed as one wide-width character, like modern terminals.
+        /// (only the first character is displayed, and the whole sequence is kept for copying the text)</para>
+        /// <list type="bullet">
+        /// <item><description>emoji ZWJ sequence (e.g. U+1F9D1 U+200D U+1F4BB)</description></item>
+        /// <item><description>emoji modifier (skin tone) (e.g. U+1F44D U+1F3FB)</description></item>
+        /// <item><description>emoji presentation selector U+FE0F (e.g. U+2764 U+FE0F)</description></item>
+        /// <item><description>other zero-width characters following a wide-width character (e.g. tag characters of flags)</description></item>
+        /// </list>
+        /// </remarks>
+        /// <param name="unicodeChar">character received</param>
+        /// <returns>true if the character was joined. false if the character should be processed as a normal character.</returns>
+        private bool TryJoinCluster(UnicodeChar unicodeChar) {
+            uint codePoint = unicodeChar.CodePoint;
+
+            if (_clusterJoinerPending) {
+                // the character following ZWJ
+                if (codePoint < 0x20u) {
+                    return false;
+                }
+                _clusterJoinerPending = false;
+                AppendToCluster(codePoint);
+                UpdateCluster(false);
+                return true;
+            }
+
+            if (codePoint == 0x200Du) { // ZERO WIDTH JOINER
+                if (!_clusterIsWide) {
+                    return false;
+                }
+                _clusterJoinerPending = true;
+                AppendToCluster(codePoint);
+                return true;
+            }
+
+            if (codePoint == 0xFE0Fu) { // VARIATION SELECTOR-16 (emoji presentation)
+                AppendToCluster(codePoint);
+                if (!_clusterIsWide) {
+                    if (!CanBeEmojiPresentation(_clusterText[0])) {
+                        return true;    // drop
+                    }
+                    WidenClusterBase();
+                }
+                UpdateCluster(false);
+                return true;
+            }
+
+            if (codePoint >= 0x1F3FBu && codePoint <= 0x1F3FFu) { // EMOJI MODIFIER FITZPATRICK TYPE-1-2 .. TYPE-6
+                if (!_clusterIsWide) {
+                    return false;
+                }
+                AppendToCluster(codePoint);
+                UpdateCluster(false);
+                return true;
+            }
+
+            if (unicodeChar.IsZeroWidth && _clusterIsWide) {
+                // e.g. COMBINING ENCLOSING KEYCAP, tag characters
+                AppendToCluster(codePoint);
+                UpdateCluster(false);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool CanBeEmojiPresentation(char firstChar) {
+            // emoji with text presentation by default (e.g. U+2764 HEAVY BLACK HEART, U+00A9 COPYRIGHT SIGN),
+            // or the base of keycap sequences
+            return firstChar >= '\u00a9' || firstChar == '#' || firstChar == '*' || (firstChar >= '0' && firstChar <= '9');
+        }
+
+        private void AppendToCluster(uint codePoint) {
+            if (_clusterText.Length < 256) { // avoid using too much memory by the unusual sequence
+                _clusterText.Append(Char.ConvertFromUtf32((int)codePoint));
+            }
+        }
+
+        private void UpdateCluster(bool widen) {
+            _manipulator.SetCluster(_clusterColumn, _clusterText.ToString(), widen);
+        }
+
+        /// <summary>
+        /// Changes the first character of the sequence to a wide-width character if possible.
+        /// </summary>
+        private void WidenClusterBase() {
+            int rightEnd = GetCaretColumnRightLimit() + 1;
+            if (Document.WrapPending || Document.CaretColumn != _clusterColumn + 1 || _clusterColumn + 2 > rightEnd) {
+                return; // no space. the character is kept narrow.
+            }
+
+            if (_insertMode) {
+                _manipulator.InsertBlanks(Document.CaretColumn, 1, rightEnd, Document.CurrentDecoration);
+            }
+
+            if (!_manipulator.SetCluster(_clusterColumn, _clusterText.ToString(), true)) {
+                return;
+            }
+            _clusterIsWide = true;
+
+            int nextColumn = _clusterColumn + 2;
+            if (nextColumn == rightEnd) {
+                Document.CaretColumn = rightEnd - 1;
+                if (_wrapAroundMode) {
+                    Document.WrapPending = true;
+                }
+            }
+            else {
+                Document.CaretColumn = nextColumn;
+            }
         }
 
         private void ProcessNormalUnicodeChar(UnicodeChar unicodeChar) {
@@ -645,6 +799,7 @@ namespace Poderosa.Terminal {
                 }
 
                 _manipulator.PutChar(Document.CaretColumn, unicodeChar, Document.CurrentDecoration, _currentHyperlinkId);
+                _lastPutColumn = Document.CaretColumn;
 
                 if (nextColumn == rightEnd) {
                     Document.CaretColumn = rightEnd - 1;

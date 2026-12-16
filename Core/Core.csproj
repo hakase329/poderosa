@@ -104,6 +104,7 @@
     <Compile Include="FontGlyphCoverage.cs" />
     <Compile Include="BlockElements.cs" />
     <Compile Include="GLine.cs" />
+    <Compile Include="GraphemeClusterTable.cs" />
     <Compile Include="ListenerList.cs" />
     <Compile Include="MacroEngineEx.cs" />
     <Compile Include="MainWindow.cs">
