@@ -93,6 +93,13 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      - SSH ホスト鍵の指紋を SHA256 で表示し、鍵が変わったときは強く警告する
      - エスケープシーケンスなどによるメモリの使用量に上限を付ける
 
+ - 高 DPI (画面の拡大/縮小 125%、150% など) に対応
+     拡大表示の画面でも、文字がぼやけずにくっきり表示されます。
+     Google 日本語入力などで、変換候補ウィンドウが入力位置からずれて
+     表示される問題も直ります。
+     (拡大率はサインインしたときの値を使います。複数のモニタで拡大率が
+      違う場合、2台目以降では Windows が引き伸ばして表示します)
+
  - 不具合の修正
      - SSH でサーバの受信ウィンドウを超えてデータを送っていた問題
      - SSH や Telnet が異常に切断されたとき、理由が表示されなかった問題
@@ -156,6 +163,11 @@ Changes from Poderosa 4.8.1:
      - DECRQCRA and the window title report (CSI 20t / 21t) are disabled by default
      - SHA256 fingerprint of the SSH host key, and a strong warning when it changed
      - Limits of the memory usage by escape sequences
+
+ - DPI awareness (system DPI aware)
+     Text is drawn clearly on a scaled display (125%, 150% etc.), and the
+     candidate window of IMEs such as Google Japanese Input is shown at
+     the right position.
 
  - Bug fixes
      - SSH2 data was sent beyond the window size of the server

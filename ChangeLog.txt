@@ -1,3 +1,16 @@
+4.8.1-cc.7 (Claude Code friendly fork, unreleased)
+---------------------------------------------------
+    * Changed: Poderosa is DPI aware (system DPI aware) now. On a display
+      scaled to 125%, 150% etc., the window is not stretched as a bitmap,
+      and the text is drawn clearly.
+
+    * Fixed: The candidate window and the input mode indicator of some
+      IMEs (e.g. Google Japanese Input) were shown at a wrong position on
+      a scaled display.
+
+    * Fixed: Texts overflowed in the pages of the option dialog on a
+      scaled display. The pages are scaled for the DPI when they are shown.
+
 4.8.1-cc.6 (Claude Code friendly fork)
 ---------------------------------------------------
     * Changed: Block elements (U+2580 - U+259F, e.g. full block, half

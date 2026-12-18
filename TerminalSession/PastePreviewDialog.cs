@@ -31,7 +31,35 @@ namespace Poderosa.Commands {
         private static readonly Regex NEWLINE = new Regex("\r\n|\r|\n");
 
         // the size is kept while Poderosa is running
-        private static Size _lastSize = new Size(640, 420);
+        // scale factor of the display (1.0 at 96 DPI)
+        // Note: this must be initialized before _lastSize
+        private static readonly float _dpiScale = GetDpiScale();
+
+        private static Size _lastSize = Scale(new Size(640, 420));
+
+        private static float GetDpiScale() {
+            try {
+                using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) {
+                    return g.DpiX / 96f;
+                }
+            }
+            catch (Exception) {
+                return 1f;
+            }
+        }
+
+        // converts the size at 96 DPI to the size at the current DPI
+        private static int Scale(int value) {
+            return (int)Math.Round(value * _dpiScale);
+        }
+
+        private static Size Scale(Size size) {
+            return new Size(Scale(size.Width), Scale(size.Height));
+        }
+
+        private static Padding Scale(Padding p) {
+            return new Padding(Scale(p.Left), Scale(p.Top), Scale(p.Right), Scale(p.Bottom));
+        }
 
         // max number of the characters shown in the warning
         private const int MAX_UNENCODABLE_CHARS_TO_SHOW = 10;
@@ -85,15 +113,15 @@ namespace Poderosa.Commands {
             this.MaximizeBox = true;
             this.FormBorderStyle = FormBorderStyle.Sizable;
             this.AutoScaleMode = AutoScaleMode.Font;
-            this.MinimumSize = new Size(360, 240);
+            this.MinimumSize = Scale(new Size(360, 240));
             this.Size = _lastSize;
             this.KeyPreview = true;
 
             _messageLabel = new Label();
             _messageLabel.AutoSize = false;
             _messageLabel.Dock = DockStyle.Top;
-            _messageLabel.Height = 28;
-            _messageLabel.Padding = new Padding(8, 8, 8, 0);
+            _messageLabel.Height = Scale(28);
+            _messageLabel.Padding = Scale(new Padding(8, 8, 8, 0));
             _messageLabel.Text = sr.GetString("Form.PastePreviewDialog.Message");
 
             // warning about the characters that cannot be sent in the current encoding
@@ -101,8 +129,8 @@ namespace Poderosa.Commands {
             _warningLabel.AutoSize = false;
             _warningLabel.AutoEllipsis = true;
             _warningLabel.Dock = DockStyle.Top;
-            _warningLabel.Height = 40;
-            _warningLabel.Padding = new Padding(8, 4, 8, 0);
+            _warningLabel.Height = Scale(40);
+            _warningLabel.Padding = Scale(new Padding(8, 4, 8, 0));
             _warningLabel.ForeColor = Color.Firebrick;
             _warningLabel.Visible = false;
 
@@ -124,7 +152,7 @@ namespace Poderosa.Commands {
 
             Panel textPanel = new Panel();
             textPanel.Dock = DockStyle.Fill;
-            textPanel.Padding = new Padding(8, 4, 8, 4);
+            textPanel.Padding = Scale(new Padding(8, 4, 8, 4));
             textPanel.Controls.Add(_textBox);
 
             _editCheckBox = new CheckBox();
@@ -147,35 +175,36 @@ namespace Poderosa.Commands {
             _infoLabel = new Label();
             _infoLabel.AutoSize = false;
             _infoLabel.Location = new Point(8, 10);
-            _infoLabel.Size = new Size(300, 20);
+            _infoLabel.Size = Scale(new Size(300, 20));
             _infoLabel.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right;
 
             _pasteButton = new Button();
             _pasteButton.Text = sr.GetString("Form.PastePreviewDialog._pasteButton");
-            _pasteButton.Size = new Size(96, 26);
+            _pasteButton.Size = Scale(new Size(96, 26));
             _pasteButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             _pasteButton.DialogResult = DialogResult.OK;
 
             _cancelButton = new Button();
             _cancelButton.Text = sr.GetString("Common.Cancel");
-            _cancelButton.Size = new Size(96, 26);
+            _cancelButton.Size = Scale(new Size(96, 26));
             _cancelButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             _cancelButton.DialogResult = DialogResult.Cancel;
 
             Panel buttonPanel = new Panel();
             buttonPanel.Dock = DockStyle.Bottom;
-            buttonPanel.Height = 40;
+            buttonPanel.Height = Scale(40);
             buttonPanel.Controls.Add(_editCheckBox);
             buttonPanel.Controls.Add(_infoLabel);
             buttonPanel.Controls.Add(_pasteButton);
             buttonPanel.Controls.Add(_cancelButton);
             buttonPanel.Layout += (s, e) => {
-                int right = buttonPanel.ClientSize.Width - 8;
-                _cancelButton.Location = new Point(right - _cancelButton.Width, 6);
-                _pasteButton.Location = new Point(_cancelButton.Left - 8 - _pasteButton.Width, 6);
-                _editCheckBox.Location = new Point(8, (buttonPanel.ClientSize.Height - _editCheckBox.Height) / 2);
-                _infoLabel.Location = new Point(_editCheckBox.Right + 12, _editCheckBox.Top + 3);
-                _infoLabel.Width = Math.Max(_pasteButton.Left - 8 - _infoLabel.Left, 0);
+                int right = buttonPanel.ClientSize.Width - Scale(8);
+                int buttonTop = (buttonPanel.ClientSize.Height - _cancelButton.Height) / 2;
+                _cancelButton.Location = new Point(right - _cancelButton.Width, buttonTop);
+                _pasteButton.Location = new Point(_cancelButton.Left - Scale(8) - _pasteButton.Width, buttonTop);
+                _editCheckBox.Location = new Point(Scale(8), (buttonPanel.ClientSize.Height - _editCheckBox.Height) / 2);
+                _infoLabel.Location = new Point(_editCheckBox.Right + Scale(12), (buttonPanel.ClientSize.Height - _infoLabel.Height) / 2);
+                _infoLabel.Width = Math.Max(_pasteButton.Left - Scale(8) - _infoLabel.Left, 0);
             };
 
             // the order of adding is important for docking
