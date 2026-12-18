@@ -1,4 +1,4 @@
-4.8.1-cc.7 (Claude Code friendly fork, unreleased)
+4.8.1-cc.7 (Claude Code friendly fork)
 ---------------------------------------------------
     * Changed: Poderosa is DPI aware (system DPI aware) now. On a display
       scaled to 125%, 150% etc., the window is not stretched as a bitmap,
