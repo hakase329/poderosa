@@ -17,6 +17,7 @@ using System.Drawing;
 using System.Collections;
 using System.Diagnostics;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 
 using Poderosa.UI;
@@ -274,6 +275,7 @@ namespace Poderosa.Forms {
 
             _currentEntry.Extension.InitiUI(GetWorkPreferencesFor(_currentEntry));
             Control panel = _currentEntry.Extension.ContentPanel;
+            ScaleForDpi(panel);
             if (panel is Panel)
                 ((Panel)panel).BorderStyle = BorderStyle.FixedSingle;
             else if (panel is UserControl)
@@ -284,6 +286,33 @@ namespace Poderosa.Forms {
             this.Controls.Add(panel);
             PanelItemAt(index).Selected = true;
             _categoryItems.Invalidate(true);
+        }
+
+        // panels which have been scaled for the DPI
+        private static readonly ConditionalWeakTable<Control, object> _scaledPanels = new ConditionalWeakTable<Control, object>();
+
+        /// <summary>
+        /// Scales the child controls of the panel for the DPI.
+        /// </summary>
+        /// <remarks>
+        /// The panels are designed at 96 DPI. They are added to this dialog after the dialog was scaled,
+        /// so they are not scaled automatically. Only the fonts become large, and the texts overflow.
+        /// The panel may be reused, so it is scaled only once.
+        /// </remarks>
+        private static void ScaleForDpi(Control panel) {
+            object dummy;
+            if (panel == null || _scaledPanels.TryGetValue(panel, out dummy)) {
+                return;
+            }
+            _scaledPanels.Add(panel, null);
+
+            float scale;
+            using (Graphics g = panel.CreateGraphics()) {
+                scale = g.DpiX / 96f;
+            }
+            if (scale > 1.01f) {
+                panel.Scale(new SizeF(scale, scale));
+            }
         }
 
         private void OnOK(object sender, EventArgs args) {

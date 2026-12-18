@@ -16,6 +16,7 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Text;
 
 using Poderosa.Util;
@@ -38,9 +39,31 @@ namespace Poderosa.Executable {
                 _poderosaApplication.Start();
         }
 
+        [DllImport("user32.dll")]
+        private static extern bool SetProcessDPIAware();
+
+        /// <summary>
+        /// Makes this process DPI aware (system DPI aware).
+        /// </summary>
+        /// <remarks>
+        /// <para>If the process is not DPI aware, Windows scales the window as a bitmap on the high-DPI display,
+        /// and the coordinates which the application handles are different from the actual coordinates.
+        /// Some IMEs (e.g. Google Japanese Input) show the candidate window at the wrong position in that case.</para>
+        /// <para>This must be called before any window is created.</para>
+        /// </remarks>
+        private static void EnableDpiAwareness() {
+            try {
+                SetProcessDPIAware();
+            }
+            catch (Exception) {
+                // not supported. the process is not DPI aware.
+            }
+        }
+
         //実行開始
         [STAThread]
         public static void Main(string[] args) {
+            EnableDpiAwareness();
             try {
                 Run(args);
             }
