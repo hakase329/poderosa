@@ -53,7 +53,7 @@ namespace Poderosa {
         /// Identifier and revision of this fork.
         /// </en>
         /// </summary>
-        public const string FORK_SUFFIX = "cc.6";
+        public const string FORK_SUFFIX = "cc.7";
         /// <summary>
         /// <ja>
         /// 表示用のバージョン番号です（fork版の識別子を含みます）。
