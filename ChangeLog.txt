@@ -1,4 +1,4 @@
-4.8.1-cc.8 (Claude Code friendly fork, unreleased)
+4.8.1-cc.8 (Claude Code friendly fork)
 ---------------------------------------------------
     * Fixed: Home, End, Insert, Delete, PageUp and PageDown keys pressed
       with Ctrl, Shift or Alt were sent as the unmodified keys. They are
