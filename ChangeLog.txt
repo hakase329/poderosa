@@ -1,3 +1,11 @@
+4.8.1-cc.8 (Claude Code friendly fork, unreleased)
+---------------------------------------------------
+    * Fixed: Home, End, Insert, Delete, PageUp and PageDown keys pressed
+      with Ctrl, Shift or Alt were sent as the unmodified keys. They are
+      sent with the modifier parameter like xterm now.
+      (e.g. Ctrl+End : ESC [ 1 ; 5 F, Shift+Delete : ESC [ 3 ; 2 ~)
+      The sequences of the unmodified keys are not changed.
+
 4.8.1-cc.7 (Claude Code friendly fork)
 ---------------------------------------------------
     * Changed: Poderosa is DPI aware (system DPI aware) now. On a display

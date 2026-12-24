@@ -104,6 +104,8 @@ Claude Code を快適に使うために、足りなかった機能を追加し�
      - SSH でサーバの受信ウィンドウを超えてデータを送っていた問題
      - SSH や Telnet が異常に切断されたとき、理由が表示されなかった問題
      - Shift_JIS で「髙」「﨑」などの IBM 拡張文字が文字化けしていた問題
+     - Ctrl+End など、修飾キーと組み合わせた Home・End・Insert・Delete・
+       PageUp・PageDown が、修飾キーなしのキーとして送られていた問題
 
 詳しくは ChangeLog.txt をご覧ください。
 
@@ -173,6 +175,8 @@ Changes from Poderosa 4.8.1:
      - SSH2 data was sent beyond the window size of the server
      - The reason was not shown when an SSH or Telnet connection was closed abnormally
      - IBM extended characters of Shift_JIS were displayed incorrectly
+     - Home, End, Insert, Delete, PageUp and PageDown with Ctrl, Shift or Alt
+       (e.g. Ctrl+End) were sent as the unmodified keys
 
  - No default shortcut key is assigned to "Close" (original: Alt+W),
    "Make a horizontal split" (original: Alt+H) and

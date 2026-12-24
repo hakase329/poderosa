@@ -4096,6 +4096,11 @@ namespace Poderosa.Terminal {
                 return VT100CursorKey(modifier, key);
             }
             else {
+                string modified = GetModifiedEditKeyParams(modifier, key);
+                if (modified != null) {
+                    return MakeCSI(modified);
+                }
+
                 byte b;
                 switch (key) {
                     case Keys.Insert:
@@ -4120,6 +4125,54 @@ namespace Poderosa.Terminal {
                         throw new ArgumentException(String.Format("unknown key: {0}", key));
                 }
                 return MakeCSI(b, (byte)'~');
+            }
+        }
+
+        /// <summary>
+        /// Gets the parameters and the final character of the CSI sequence for the editing keys
+        /// (Home, End, Insert, Delete, PageUp, PageDown) pressed with the modifier keys.
+        /// </summary>
+        /// <remarks>
+        /// The sequences are the same as xterm's.
+        /// e.g. Ctrl+End : "1;5F" (CSI 1 ; 5 F), Shift+Delete : "3;2~" (CSI 3 ; 2 ~)
+        /// </remarks>
+        /// <param name="modifier">modifier keys</param>
+        /// <param name="key">key</param>
+        /// <returns>
+        /// the parameters and the final character of the CSI sequence,
+        /// or null if no modifier key is pressed or the key is not an editing key.
+        /// </returns>
+        internal static string GetModifiedEditKeyParams(Keys modifier, Keys key) {
+            int m = 1;
+            if ((modifier & Keys.Shift) != Keys.None) {
+                m += 1;
+            }
+            if ((modifier & Keys.Alt) != Keys.None) {
+                m += 2;
+            }
+            if ((modifier & Keys.Control) != Keys.None) {
+                m += 4;
+            }
+            if (m == 1) {
+                // no modifier keys. the sequence for the unmodified key is used.
+                return null;
+            }
+
+            switch (key) {
+                case Keys.Home:
+                    return "1;" + m + "H";
+                case Keys.End:
+                    return "1;" + m + "F";
+                case Keys.Insert:
+                    return "2;" + m + "~";
+                case Keys.Delete:
+                    return "3;" + m + "~";
+                case Keys.PageUp:
+                    return "5;" + m + "~";
+                case Keys.PageDown:
+                    return "6;" + m + "~";
+                default:
+                    return null;
             }
         }
 

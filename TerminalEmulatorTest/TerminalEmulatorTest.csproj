@@ -55,6 +55,7 @@
     <Compile Include="EscapeSequenceEngineTest.cs" />
     <Compile Include="KeyFunction.cs" />
     <Compile Include="LoggerTest.cs" />
+    <Compile Include="ModifiedEditKeyTest.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ShellScheme.cs" />
     <Compile Include="ShiftJISDecoderTest.cs" />
